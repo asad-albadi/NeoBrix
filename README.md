@@ -20,7 +20,8 @@
 
 ## Install
 
-On CachyOS or Arch:
+On CachyOS or Arch, this command installs from `main`. The Compact and Lean
+presets documented here are available on the feature branch.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/asad-albadi/NeoBrix/main/install/bootstrap.sh | bash
@@ -34,7 +35,7 @@ curl -fsSL https://raw.githubusercontent.com/asad-albadi/NeoBrix/main/install/bo
   Codex, Claude Code, Cursor and Antigravity CLI account usage
 - NeoBrix and LifeBinder color families, each with `dawn` (light) and `dusk`
   (dark), with matching wallpapers and application themes
-- Optional Compact and Lean desktop layouts, with Classic NeoBrix as the default
+- Optional Compact and Lean spacing presets with the Classic Control Center arrangement
 - Hyprland workflow with scratchpad, optional per-monitor workspaces,
   window/workspace controls, lock, idle and suspend integration
 - Live keyboard-layout indicator in the top-right bar; click it to select a layout
@@ -164,13 +165,23 @@ Choose **NeoBrix original** or **LifeBinder** in **Control Center → Other
 settings → Appearance**, then select **Light (Dawn)** or **Dark (Dusk)**.
 The family changes colors across the desktop and supported applications; shapes,
 fonts, spacing and behavior stay the same. NeoBrix original remains the default.
-
-Choose **Classic NeoBrix**, **Compact** or **Lean** in the same Appearance
-section. Compact and Lean tighten spacing and lower the bar height in two steps.
-The Control Center keeps its familiar card and control positions and the same
-preferred frame size. Layout is saved separately from colors and applies to the
-desktop shell; application layouts and workspace assignments stay unchanged.
 See [Theming](https://github.com/asad-albadi/NeoBrix/wiki/Reference#theme-architecture).
+
+### Desktop spacing presets
+
+Open **Control Center → Other → Appearance → Layout** and choose a preset.
+
+| Preset | Spacing | Space reserved by the top bar |
+| --- | --- | ---: |
+| Classic NeoBrix (default) | Original spacing | 53 px |
+| Compact | Tighter spacing | 41 px |
+| Lean | Tightest spacing | 36 px |
+
+All three use the same labeled tabs, Classic card positions and preferred
+**840 × 520** Control Center frame. Compact and Lean stack the same System
+groups and allow scrolling when the screen is too narrow for three columns.
+The preset applies live and is saved separately from the color family and
+Dawn/Dusk mode. See the [layout settings in the wiki](https://github.com/asad-albadi/NeoBrix/wiki/Reference#desktop-spacing-presets).
 
 ### Built with AI assistance
 
