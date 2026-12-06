@@ -213,8 +213,23 @@ install those two from the AUR yourself. See [Dependencies](https://github.com/a
 
 ## Screenshots
 
-Every view below shows the original NeoBrix Dawn and Dusk colors. Network and account identifiers in
-the public captures are intentionally obscured.
+### Desktop spacing preview
+
+Compact and Lean with the LifeBinder palette, captured with demo data.
+See the [full layout gallery](https://github.com/asad-albadi/NeoBrix/wiki/Reference#layout-and-palette-gallery)
+for Classic and both palette families.
+
+| Dawn | Dusk |
+|:---:|:---:|
+| ![LifeBinder Compact in Dawn](docs/screenshots/layouts/lifebinder-dawn-compact.png) | ![LifeBinder Compact in Dusk](docs/screenshots/layouts/lifebinder-dusk-compact.png) |
+| **Compact** | **Compact** |
+| ![LifeBinder Lean in Dawn](docs/screenshots/layouts/lifebinder-dawn-lean.png) | ![LifeBinder Lean in Dusk](docs/screenshots/layouts/lifebinder-dusk-lean.png) |
+| **Lean** | **Lean** |
+
+### Classic feature gallery
+
+The feature gallery uses NeoBrix original in Dawn and Dusk. Network and account
+identifiers in the public captures are intentionally obscured.
 
 | Dawn | Dusk |
 |:---:|:---:|
