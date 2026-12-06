@@ -17,6 +17,7 @@ Item {
     property bool active: false
     property color activeAccent: Theme.primary
     property int size: 26
+    property int verticalInset: 0
     property int radius: Theme.radiusSm
     property int iconSize: Math.round(size * 0.55)
     property int shadowOffset: Theme.shadowSm
@@ -38,6 +39,8 @@ Item {
     BrixCard {
         id: card
         anchors.fill: parent
+        anchors.topMargin: root.verticalInset
+        anchors.bottomMargin: root.verticalInset
         radius: root.radius
         shadowOffset: root.pressed ? 0 : root.shadowOffset
         x: root.pressed ? root.shadowOffset : 0

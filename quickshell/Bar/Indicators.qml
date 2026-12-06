@@ -22,6 +22,10 @@ Item {
     implicitWidth: row.implicitWidth
     implicitHeight: Theme.barIslandHeight - Theme.spaceSm
 
+    property var originScreen: null
+    readonly property var availableItems: [keyboard, speaker, mic, bluetooth, awake, network, power].filter(item => item && item.available)
+    property int directCount: availableItems.length
+    readonly property var directItems: availableItems.slice(0, directCount)
     readonly property var battery: UPower.displayDevice
 
     RowLayout {
@@ -31,7 +35,9 @@ Item {
 
         // ── keyboard layout ────────────────────────────────────────────────
         Glyph {
-            visible: Keyboard.available
+            id: keyboard
+            label: "Keyboard"
+            available: Keyboard.available
             glyph: Keyboard.label
             glyphSize: Theme.fontSm
             glyphWeight: Theme.weightBold
@@ -42,42 +48,49 @@ Item {
 
         // ── audio ───────────────────────────────────────────────────────────
         Glyph {
+            id: speaker
+            label: "Audio"
+            handlesWheel: true
             glyph: Audio.volumeIcon
             color: Audio.muted ? Theme.error : Theme.foreground
             tooltip: Audio.hasSink
                      ? Audio.sinkName + " · " + Math.round(Audio.volume * 100) + "%"
                        + (Audio.muted ? " (muted)" : "")
-                     : "No audio output"
+                     : Theme.compact && Audio.sinks.length > 0 ? "Choose an output device" : "No audio output"
             popover: "audio"
             // Mute stays on the wheel-click, since the popover is one click
             // away and muting from the bar was worth a single gesture.
             onMiddleClicked: Audio.toggleMute()
             onWheelUp: Audio.stepVolume(0.05)
             onWheelDown: Audio.stepVolume(-0.05)
-            onRightClicked: Panels.openControl("system")
+            onRightClicked: screen => Panels.openControl("system", screen)
         }
 
         // ── microphone (hidden when there is no capture device) ─────────────
         Glyph {
-            visible: Audio.hasSource
+            id: mic
+            label: "Microphone"
+            available: Audio.hasSource || (Theme.compact && Audio.sources.length > 0)
             glyph: Audio.micIcon
             color: Audio.micMuted ? Theme.error : Theme.foreground
-            tooltip: Audio.sourceName + " · " + Math.round(Audio.micVolume * 100) + "%"
+            tooltip: Theme.compact && !Audio.hasSource ? "Choose an input device" : Audio.sourceName + " · " + Math.round(Audio.micVolume * 100) + "%"
                      + (Audio.micMuted ? " (muted)" : "")
             popover: "mic"
             onMiddleClicked: Audio.toggleMicMute()
-            onRightClicked: Panels.openControl("system")
+            onRightClicked: screen => Panels.openControl("system", screen)
         }
 
         // ── bluetooth (hidden without an adapter) ───────────────────────────
         Glyph {
-            visible: Bt.available
+            id: bluetooth
+            label: "Bluetooth"
+            available: Bt.available
             glyph: Bt.icon
             color: Bt.enabled ? Theme.foreground : Theme.foregroundDim
             tooltip: "Bluetooth · " + Bt.statusText
             popover: "bluetooth"
             onMiddleClicked: Bt.toggle()
-            onRightClicked: Panels.openControl("connectivity")
+            onRightClicked: screen => Panels.openControl("connectivity", screen)
         }
 
         // ── keeping awake (hidden unless it is) ─────────────────────────────
@@ -85,7 +98,9 @@ Item {
         // screen never sleeps, the battery goes, and nothing said so. It costs
         // one glyph to say so, and nothing at all when it is off.
         Glyph {
-            visible: Idle.inhibited
+            id: awake
+            label: "Keep awake"
+            available: Idle.inhibited
             glyph: "󰅶"
             color: Theme.warningText
             tooltip: "Keeping awake · nothing will dim, lock or suspend"
@@ -94,24 +109,28 @@ Item {
 
         // ── network ─────────────────────────────────────────────────────────
         Glyph {
+            id: network
+            label: "Network"
             glyph: Net.icon
             color: Net.connected ? (Net.online ? Theme.foreground : Theme.warning) : Theme.error
             tooltip: Net.typeLabel + " · " + Net.connectionName
                      + (Net.connected ? "\n" + Net.interfaceName + "  " + Net.ipv4 : "")
             popover: "network"
-            onRightClicked: Panels.openControl("connectivity")
+            onRightClicked: screen => Panels.openControl("connectivity", screen)
         }
 
         // ── battery (hidden on desktops/VMs) ────────────────────────────────
         // Wrapped in a Glyph so the charge and the power profile are reachable
         // from it; the icon and the percentage were previously inert.
         Glyph {
-            visible: Hw.hasBattery
+            id: power
+            label: "Power"
+            available: Hw.hasBattery
             popover: "power"
             tooltip: root.battery
                      ? Math.round(root.battery.percentage * 100) + "% · power profile"
                      : "Battery"
-            onRightClicked: Panels.openControl("system")
+            onRightClicked: screen => Panels.openControl("system", screen)
 
             implicitWidth: batteryRow.implicitWidth
             implicitHeight: 18
@@ -154,6 +173,11 @@ Item {
     // Small inline helper so each indicator is one declaration above.
     component Glyph: Item {
         id: glyphRoot
+        property string label: ""
+        Accessible.name: label
+        property bool available: true
+        property bool handlesWheel: false
+        visible: available && (!Theme.compact || root.directItems.includes(glyphRoot))
         property string glyph: ""
         property int glyphSize: Theme.fontLg
         property int glyphWeight: Font.Normal
@@ -163,7 +187,7 @@ Item {
         property string popover: ""
 
         signal clicked()
-        signal rightClicked()
+        signal rightClicked(var screen)
         signal middleClicked()
         signal wheelUp()
         signal wheelDown()
@@ -179,6 +203,13 @@ Item {
         // x = 0, against the left edge of the screen.
         function centreX() {
             return glyphRoot.mapToItem(null, glyphRoot.width / 2, 0).x;
+        }
+
+        function activate(button, anchorX, screen) {
+            if (button === Qt.RightButton) rightClicked(screen);
+            else if (button === Qt.MiddleButton) middleClicked();
+            else if (popover !== "") Panels.togglePopover(popover, anchorX, screen);
+            else clicked();
         }
 
         readonly property bool popoverOpen: popover !== "" && Panels.isOpen(popover)
@@ -205,17 +236,7 @@ Item {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-            onClicked: mev => {
-                if (mev.button === Qt.RightButton) {
-                    glyphRoot.rightClicked();
-                } else if (mev.button === Qt.MiddleButton) {
-                    glyphRoot.middleClicked();
-                } else if (glyphRoot.popover !== "") {
-                    Panels.togglePopover(glyphRoot.popover, glyphRoot.centreX());
-                } else {
-                    glyphRoot.clicked();
-                }
-            }
+            onClicked: mev => glyphRoot.activate(mev.button, glyphRoot.centreX(), root.originScreen)
             onWheel: wev => {
                 if (wev.angleDelta.y > 0) glyphRoot.wheelUp();
                 else glyphRoot.wheelDown();

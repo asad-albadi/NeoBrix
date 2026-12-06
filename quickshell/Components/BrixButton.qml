@@ -28,6 +28,7 @@ Item {
     property int hPadding: Theme.spaceMd
     property int vPadding: Theme.spaceSm
     property int fontSize: Theme.fontMd
+    property real maximumLabelWidth: Infinity
     property int shadowOffset: Theme.shadowSm
     property bool enabled: true
     property alias hovered: mouse.containsMouse
@@ -77,13 +78,23 @@ Item {
         }
 
         Text {
+            id: label
             visible: root.text !== ""
+            Layout.maximumWidth: root.maximumLabelWidth
             text: root.text
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
             font.family: Theme.fontFamily
             font.pixelSize: root.fontSize
             font.weight: Theme.weightBold
             color: root.active ? Theme.textOn(root.activeAccent) : root.textColor
         }
+    }
+
+    BrixTextHint {
+        parent: root
+        hoverEnabled: label.truncated && isFinite(root.maximumLabelWidth)
+        text: root.text
     }
 
     MouseArea {

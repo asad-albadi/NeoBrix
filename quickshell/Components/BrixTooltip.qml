@@ -17,7 +17,11 @@ PopupWindow {
     anchor.rect.y: anchorItem ? anchorItem.height + gap : 0
     anchor.adjustment: PopupAdjustment.SlideX
 
-    implicitWidth: label.implicitWidth + Theme.spaceMd * 2
+    readonly property var output: Theme.compact && anchorItem ? anchorItem.QsWindow.window?.screen : null
+    implicitWidth: Math.min(label.implicitWidth + Theme.spaceMd * 2,
+                            output ? output.width - Theme.barMargin * 2 : Infinity)
+    mask: Theme.compact ? emptyMask : null
+    Region { id: emptyMask }
     implicitHeight: label.implicitHeight + Theme.spaceSm * 2 + Theme.shadowSm
     color: "transparent"
 
@@ -31,6 +35,8 @@ PopupWindow {
         Text {
             id: label
             anchors.centerIn: parent
+            width: Theme.compact ? parent.width - Theme.spaceMd * 2 : implicitWidth
+            wrapMode: Theme.compact ? Text.Wrap : Text.NoWrap
             text: root.text
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSm

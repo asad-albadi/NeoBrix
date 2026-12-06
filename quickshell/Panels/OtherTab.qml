@@ -5,7 +5,10 @@ import qs.Components
 import qs.Services
 
 Item {
+    implicitHeight: settings.implicitHeight
+
     ColumnLayout {
+        id: settings
         anchors.fill: parent
         spacing: Theme.spaceMd
 
@@ -88,6 +91,32 @@ Item {
                     }
                 }
 
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theme.spaceSm
+
+                    Text {
+                        text: "LAYOUT"
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontXs
+                        font.weight: Theme.weightHeavy
+                        color: Theme.foregroundDim
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    BrixSelect {
+                        Layout.preferredWidth: 180
+                        options: [
+                            { label: "Classic NeoBrix", value: "classic" },
+                            { label: "Compact", value: "compact" },
+                            { label: "Lean", value: "lean" }
+                        ]
+                        value: Theme.layout
+                        onPicked: value => Theme.setLayout(value)
+                    }
+                }
+
                 Text {
                     Layout.fillWidth: true
                     text: Theme.applying ? "Applying application colors…"
@@ -102,12 +131,13 @@ Item {
 
         BrixCard {
             Layout.fillWidth: true
-            Layout.preferredHeight: 142
+            Layout.preferredHeight: Theme.compact ? workspace.implicitHeight + Theme.spaceMd * 2 : 142
             radius: Theme.radiusMd
             color: Theme.surface
             shadowOffset: Theme.shadowSm
 
             ColumnLayout {
+                id: workspace
                 anchors.fill: parent
                 anchors.margins: Theme.spaceMd
                 spacing: Theme.spaceSm

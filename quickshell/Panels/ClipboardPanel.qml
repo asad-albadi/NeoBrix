@@ -13,8 +13,8 @@ BrixPopup {
 
     panel: "clipboard"
     alignment: "center"
-    contentWidth: 560
-    contentHeight: 420
+    contentWidth: fitWidth(560)
+    contentHeight: fitHeight(420)
 
     onPanelOpened: { filter.text = ""; list.currentIndex = 0; Clip.refresh(); filter.forceActiveFocus(); }
 

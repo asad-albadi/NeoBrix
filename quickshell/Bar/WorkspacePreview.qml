@@ -64,9 +64,14 @@ PopupWindow {
         onTriggered: if (!root.triggerHovered && !root.popupHovered) root.visible = false
     }
 
-    readonly property int columns: Math.min(3, Math.max(1, windows.length))
+    readonly property var output: anchorTarget ? anchorTarget.QsWindow.window?.screen : null
+    readonly property real maxWidth: Theme.compact && output ? output.width - Theme.barMargin * 2 : Infinity
+    readonly property real maxHeight: Theme.compact && output ? output.height - Theme.barExclusive - Theme.spaceLg : Infinity
+    readonly property int chromeWidth: Theme.spaceMd * 2 + Theme.shadowMd
+    readonly property int columns: Math.max(1, Math.min(3, windows.length,
+        Math.floor((maxWidth - chromeWidth + Theme.spaceSm) / (220 + Theme.spaceSm))))
     readonly property int rows: Math.ceil(windows.length / columns)
-    readonly property int tileWidth: 220
+    readonly property int tileWidth: Math.max(1, Math.min(220, maxWidth - chromeWidth))
     readonly property int tileHeight: 156
 
     visible: false
@@ -77,8 +82,8 @@ PopupWindow {
     anchor.adjustment: PopupAdjustment.SlideX
     implicitWidth: columns * tileWidth + (columns - 1) * Theme.spaceSm
                    + Theme.spaceMd * 2 + Theme.shadowMd
-    implicitHeight: rows * tileHeight + (rows - 1) * Theme.spaceSm
-                    + Theme.spaceMd * 2 + Theme.shadowMd
+    implicitHeight: Math.max(1, Math.min(maxHeight, rows * tileHeight + (rows - 1) * Theme.spaceSm
+                    + Theme.spaceMd * 2 + Theme.shadowMd))
 
     BrixCard {
         width: root.implicitWidth - Theme.shadowMd
@@ -87,9 +92,21 @@ PopupWindow {
         color: Theme.surfaceAlt
         shadowOffset: Theme.shadowMd
 
-        GridLayout {
+        Flickable {
+            id: viewport
             anchors.fill: parent
             anchors.margins: Theme.spaceMd
+            contentWidth: width
+            contentHeight: grid.implicitHeight
+            interactive: Theme.compact && contentHeight > height
+            clip: Theme.compact
+            boundsBehavior: Flickable.StopAtBounds
+        }
+
+        GridLayout {
+            id: grid
+            parent: viewport.contentItem
+            width: viewport.width
             columns: root.columns
             rowSpacing: Theme.spaceSm
             columnSpacing: Theme.spaceSm

@@ -18,8 +18,8 @@ BrixPopup {
     alignment: "topAnchor"
     anchorX: Panels.popoverAnchorX
     scrimEnabled: false
-    contentWidth: 340
-    contentHeight: 400
+    contentWidth: fitWidth(340)
+    contentHeight: fitHeight(400)
 
     BrixCard {
         anchors.fill: parent

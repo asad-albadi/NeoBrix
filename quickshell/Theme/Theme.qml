@@ -13,6 +13,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "LayoutProfiles.js" as LayoutProfiles
 
 Singleton {
     id: root
@@ -25,6 +26,18 @@ Singleton {
     readonly property string stateDirectory: (Quickshell.env("XDG_STATE_HOME")
                                               || Quickshell.env("HOME") + "/.local/state")
                                              + "/neobrix"
+
+    property string layout: "classic"
+    readonly property bool compact: layout !== "classic"
+    readonly property bool lean: layout === "lean"
+    readonly property var geometry: LayoutProfiles.forLayout(layout)
+    readonly property int controlCenterWidth: 840
+
+    function setLayout(value) {
+        if (!LayoutProfiles.valid(value)) return;
+        layout = value;
+        layoutFile.setText(value + "\n");
+    }
 
     function setMode(value) {
         if (value !== "dawn" && value !== "dusk") return;
@@ -67,6 +80,8 @@ Singleton {
         if (saved === "dawn" || saved === "dusk") root.mode = saved;
         const savedFamily = familyFile.text().trim();
         if (savedFamily === "neobrix" || savedFamily === "lifebinder") root.family = savedFamily;
+        const savedLayout = layoutFile.text().trim();
+        if (LayoutProfiles.valid(savedLayout)) root.layout = savedLayout;
         applicationThemeReady = true;
         applyToApplications();
     }
@@ -112,6 +127,14 @@ Singleton {
     FileView {
         id: familyFile
         path: root.stateDirectory + "/theme-family"
+        blockLoading: true
+        blockWrites: true
+        printErrors: false
+    }
+
+    FileView {
+        id: layoutFile
+        path: root.stateDirectory + "/layout"
         blockLoading: true
         blockWrites: true
         printErrors: false
@@ -291,28 +314,28 @@ Singleton {
     readonly property int border:      2   // standard chunky outline
     readonly property int borderThick: 3   // emphasis (active workspace, focus ring)
 
-    readonly property int radiusXs:  4
-    readonly property int radiusSm:   7
-    readonly property int radiusMd:  13
-    readonly property int radiusLg:  15
+    readonly property int radiusXs: geometry.radiusXs
+    readonly property int radiusSm: geometry.radiusSm
+    readonly property int radiusMd: geometry.radiusMd
+    readonly property int radiusLg: geometry.radiusLg
     readonly property int radiusPill: 999
 
     // Hard offset shadows — no blur, this is the core brutalist signature.
-    readonly property int shadowSm: 3
-    readonly property int shadowMd: 4
-    readonly property int shadowLg: 6
+    readonly property int shadowSm: geometry.shadowSm
+    readonly property int shadowMd: geometry.shadowMd
+    readonly property int shadowLg: geometry.shadowLg
 
-    readonly property int spaceXs:  4
-    readonly property int spaceSm:  6
-    readonly property int spaceMd: 10
-    readonly property int spaceLg: 14
-    readonly property int spaceXl: 20
+    readonly property int spaceXs: geometry.spaceXs
+    readonly property int spaceSm: geometry.spaceSm
+    readonly property int spaceMd: geometry.spaceMd
+    readonly property int spaceLg: geometry.spaceLg
+    readonly property int spaceXl: geometry.spaceXl
 
     // ── bar ─────────────────────────────────────────────────────────────────
-    readonly property int barIslandHeight: 38
-    readonly property int barMargin:        6
-    readonly property int barGap:           8
-    readonly property int barExclusive:     barIslandHeight + barMargin * 2 + shadowSm
+    readonly property int barIslandHeight: geometry.barIslandHeight
+    readonly property int barMargin: geometry.barMargin
+    readonly property int barGap: geometry.barGap
+    readonly property int barExclusive: geometry.barExclusive
 
     // ── typography ──────────────────────────────────────────────────────────
     readonly property string fontFamily: "JetBrainsMono Nerd Font"

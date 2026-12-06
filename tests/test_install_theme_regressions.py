@@ -395,6 +395,7 @@ class ThemeStartupTest(TemporaryHomeTest):
                 module.mkdir()
                 source = (REPO / "quickshell/Theme/Theme.qml").read_text()
                 source = source.replace('Quickshell.statePath("theme-mode")', json.dumps(str(mode)))
+                shutil.copyfile(REPO / "quickshell/Theme/LayoutProfiles.js", module / "LayoutProfiles.js")
                 (module / "Theme.qml").write_text(source)
                 (module / "qmldir").write_text("singleton Theme 1.0 Theme.qml\n")
                 log = root / "calls"

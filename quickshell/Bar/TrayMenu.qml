@@ -18,12 +18,14 @@ PopupWindow {
 
     property var trayItem: null
     property Item anchorTarget: null
+    readonly property var output: Theme.compact && anchorTarget ? anchorTarget.QsWindow.window?.screen : null
     property var expanded: ({})
 
     function openAt(item, tray) {
         root.anchorTarget = item;
         root.trayItem = tray;
         root.expanded = {};
+        viewport.contentY = 0;
         root.visible = true;
     }
     function close() {
@@ -31,13 +33,18 @@ PopupWindow {
         root.trayItem = null;
     }
 
+    onVisibleChanged: if (!visible) trayItem = null
+    onAnchorTargetChanged: if (!anchorTarget && trayItem) close()
+
     visible: false
     anchor.item: anchorTarget
     anchor.rect.x: anchorTarget ? Math.round(anchorTarget.width / 2 - implicitWidth / 2) : 0
     anchor.rect.y: anchorTarget ? anchorTarget.height + Theme.spaceSm : 0
-    anchor.adjustment: PopupAdjustment.SlideX
+    anchor.adjustment: Theme.compact ? PopupAdjustment.SlideX | PopupAdjustment.FlipY | PopupAdjustment.SlideY
+                                     : PopupAdjustment.SlideX
     implicitWidth: 220
-    implicitHeight: Math.min(420, card.implicitHeight + Theme.shadowMd)
+    implicitHeight: Math.min(420, card.implicitHeight + Theme.shadowMd,
+                             output ? output.height - Theme.spaceMd * 2 : Infinity)
     color: "transparent"
 
     QsMenuOpener {
@@ -56,16 +63,26 @@ PopupWindow {
         id: card
         width: root.implicitWidth - Theme.shadowMd
         implicitHeight: column.implicitHeight + Theme.spaceSm * 2
-        height: implicitHeight
+        height: Theme.compact ? root.implicitHeight - Theme.shadowMd : implicitHeight
         radius: Theme.radiusSm
         color: Theme.surface
         shadowOffset: Theme.shadowMd
 
+        Flickable {
+            id: viewport
+            anchors.fill: parent
+            anchors.margins: Theme.spaceSm
+            contentWidth: width
+            contentHeight: column.implicitHeight
+            clip: Theme.compact
+            interactive: Theme.compact && contentHeight > height
+            boundsBehavior: Flickable.StopAtBounds
+        }
+
         Column {
             id: column
-            width: parent.width - Theme.spaceSm * 2
-            x: Theme.spaceSm
-            y: Theme.spaceSm
+            parent: viewport.contentItem
+            width: viewport.width
             spacing: 1
 
             Repeater {

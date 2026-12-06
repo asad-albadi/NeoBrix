@@ -21,6 +21,8 @@ Item {
 
     // Set by the control centre while this tab is the visible one, so the layout
     // is re-read only when somebody is looking at it.
+    readonly property bool stacked: Theme.compact && width < 560
+    implicitHeight: Theme.compact ? main.implicitHeight : 0
     property bool active: false
     onActiveChanged: active ? Monitors.subscribe() : Monitors.unsubscribe()
 
@@ -96,6 +98,7 @@ Item {
     }
 
     ColumnLayout {
+        id: main
         anchors.fill: parent
         spacing: Theme.spaceMd
 
@@ -212,10 +215,12 @@ Item {
             }
         }
 
-        RowLayout {
+        GridLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: Theme.spaceMd
+            columns: root.stacked ? 1 : 2
+            columnSpacing: Theme.spaceMd
+            rowSpacing: Theme.spaceMd
 
             // ── left: arrangement, then profiles ────────────────────────────
             ColumnLayout {
@@ -226,6 +231,7 @@ Item {
                 BrixCard {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+                    Layout.minimumHeight: Theme.compact ? 145 : 0
                     radius: Theme.radiusMd
                     color: Theme.surface
                     shadowOffset: Theme.shadowSm
@@ -633,13 +639,16 @@ Item {
 
             // ── right: the selected screen ──────────────────────────────────
             BrixCard {
-                Layout.preferredWidth: 300
+                Layout.preferredWidth: root.stacked ? -1 : 300
+                Layout.fillWidth: root.stacked
+                Layout.minimumHeight: Theme.compact ? screenSettings.implicitHeight + Theme.spaceSm * 2 : 0
                 Layout.fillHeight: true
                 radius: Theme.radiusMd
                 color: Theme.surface
                 shadowOffset: Theme.shadowSm
 
                 ColumnLayout {
+                    id: screenSettings
                     anchors.fill: parent
                     anchors.margins: Theme.spaceSm
                     spacing: Theme.spaceXs

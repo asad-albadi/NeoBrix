@@ -7,6 +7,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.SystemTray
 import Quickshell.Widgets
+import "TrayActions.js" as TrayActions
 import qs.Theme
 import qs.Components
 
@@ -16,7 +17,9 @@ Item {
     readonly property var items: SystemTray.items ? SystemTray.items.values : []
     // Collapses to zero width when nothing is in the tray, so the bar does not
     // carry an empty gap.
-    readonly property bool hasItems: items.length > 0
+    property int directCount: items.length
+    readonly property int itemWidth: 18
+    readonly property bool hasItems: directCount > 0
 
     visible: hasItems
     implicitWidth: hasItems ? row.implicitWidth : 0
@@ -28,13 +31,13 @@ Item {
         spacing: Theme.spaceXs
 
         Repeater {
-            model: root.items
+            model: root.items.slice(0, root.directCount)
 
             delegate: Item {
                 id: entry
                 required property var modelData
 
-                implicitWidth: 18
+                implicitWidth: root.itemWidth
                 implicitHeight: 18
 
                 IconImage {
@@ -51,16 +54,7 @@ Item {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                    onClicked: mev => {
-                        const item = entry.modelData;
-                        if (mev.button === Qt.RightButton || item.onlyMenu) {
-                            if (item.hasMenu) menu.openAt(entry, item);
-                        } else if (mev.button === Qt.MiddleButton) {
-                            item.secondaryActivate();
-                        } else {
-                            item.activate();
-                        }
-                    }
+                    onClicked: mev => TrayActions.activate(entry.modelData, mev.button, menu, entry)
                 }
 
                 BrixTooltip {

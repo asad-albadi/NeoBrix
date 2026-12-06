@@ -21,9 +21,9 @@ BrixPopup {
     // than what it is for, and the bar stays live underneath it.
     scrimEnabled: false
     anchorX: Panels.popoverAnchorX
-    contentWidth: 300
-    contentHeight: 104 + (Audio.sinks.length > 1
-                         ? 20 + Math.min(Audio.sinks.length, 4) * 26 : 0)
+    contentWidth: fitWidth(300)
+    contentHeight: fitHeight(104 + (picker.offersChoice
+                         ? 20 + Math.min(Audio.sinks.length, 4) * 26 : 0))
 
     BrixCard {
         anchors.fill: parent
@@ -40,7 +40,8 @@ BrixPopup {
 
             Text {
                 Layout.fillWidth: true
-                text: Audio.hasSink ? Audio.sinkName : "No output device"
+                text: Audio.hasSink ? Audio.sinkName
+                    : Theme.compact && picker.offersChoice ? "Choose an output device" : "No output device"
                 elide: Text.ElideRight
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSm
@@ -49,6 +50,7 @@ BrixPopup {
             }
 
             RowLayout {
+                visible: !Theme.compact || Audio.hasSink
                 Layout.fillWidth: true
                 spacing: Theme.spaceSm
 
@@ -78,81 +80,20 @@ BrixPopup {
             }
 
             SectionHeader {
-                visible: Audio.sinks.length > 1
+                visible: picker.offersChoice
                 text: "DEVICES"
                 Layout.fillWidth: true
             }
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-
-                Repeater {
-                    model: Audio.sinks.length > 1 ? Audio.sinks : []
-                    delegate: DeviceRow {
-                        required property var modelData
-                        node: modelData
-                        current: Audio.sink === modelData
-                        onPicked: Audio.setDefaultSink(node)
-                    }
-                }
+            AudioDeviceList {
+                id: picker
+                hasDefault: Audio.hasSink
+                devices: Audio.sinks
+                current: Audio.sink
+                onPicked: node => Audio.setDefaultSink(node)
             }
 
-            Item { Layout.fillHeight: true }
-        }
-    }
-
-    // One selectable device. Shared shape with MicPopover's rows — kept local to
-    // each popover rather than factored out, because the two differ only in
-    // which service call they make and a component taking a setter reads worse
-    // than the four lines it saves.
-    component DeviceRow: Item {
-        id: rowRoot
-        property var node: null
-        property bool current: false
-        signal picked()
-
-        Layout.fillWidth: true
-        implicitHeight: 24
-
-        Rectangle {
-            anchors.fill: parent
-            radius: Theme.radiusXs
-            color: rowRoot.current ? Theme.secondary
-                 : rowMouse.containsMouse ? Theme.surfaceDeep : "transparent"
-        }
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: Theme.spaceXs
-            anchors.rightMargin: Theme.spaceXs
-            spacing: Theme.spaceXs
-
-            Text {
-                Layout.fillWidth: true
-                text: rowRoot.node
-                      ? (rowRoot.node.nickname || rowRoot.node.description || rowRoot.node.name)
-                      : ""
-                elide: Text.ElideRight
-                font.family: Theme.fontFamily
-                font.pixelSize: 9
-                color: rowRoot.current ? Theme.textOn(Theme.secondary) : Theme.foreground
-            }
-            Text {
-                visible: rowRoot.current
-                text: "󰄬"
-                font.family: Theme.fontFamily
-                font.pixelSize: 10
-                color: Theme.textOn(Theme.secondary)
-            }
-        }
-
-        MouseArea {
-            id: rowMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: rowRoot.picked()
+            Item { Layout.fillHeight: true; visible: !Theme.compact || !picker.offersChoice }
         }
     }
 }

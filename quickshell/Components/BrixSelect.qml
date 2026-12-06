@@ -21,6 +21,7 @@ Item {
     property int maxListHeight: 132
     property bool enabled: true
     property bool open: false
+    property bool fullLabelTips: false
 
     signal picked(var value)
 
@@ -64,6 +65,7 @@ Item {
             spacing: Theme.spaceXs
 
             Text {
+                id: selectedLabel
                 Layout.fillWidth: true
                 text: root.currentLabel
                 elide: Text.ElideRight
@@ -79,6 +81,12 @@ Item {
                 font.pixelSize: Theme.fontXs
                 color: Theme.foregroundDim
             }
+        }
+
+        BrixTextHint {
+            parent: closed
+            hoverEnabled: root.fullLabelTips && selectedLabel.truncated && !root.open
+            text: root.currentLabel
         }
 
         MouseArea {
@@ -118,6 +126,7 @@ Item {
             boundsBehavior: Flickable.StopAtBounds
 
             delegate: Rectangle {
+                id: option
                 required property var modelData
                 width: list.width
                 height: 22
@@ -126,6 +135,7 @@ Item {
                      : hover.hovered ? Theme.surfaceAlt : "transparent"
 
                 Text {
+                    id: optionLabel
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
                     anchors.leftMargin: Theme.spaceXs
@@ -140,6 +150,11 @@ Item {
                            ? Theme.textOn(Theme.primary) : Theme.foreground
                 }
 
+                BrixTextHint {
+                    parent: option
+                    hoverEnabled: root.fullLabelTips && optionLabel.truncated
+                    text: optionLabel.text
+                }
                 HoverHandler { id: hover }
 
                 TapHandler {

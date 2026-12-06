@@ -63,6 +63,7 @@ ShellRoot {
     ClipboardPanel {}
 
     // Bar popovers — one per indicator, each anchored under its own glyph.
+    BarOverflow {}
     KeyboardPopover {}
     AudioPopover {}
     MicPopover {}

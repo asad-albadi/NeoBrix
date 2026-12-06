@@ -10,7 +10,13 @@ import qs.Services
 Item {
     id: root
 
-    implicitWidth: 22
+    property var originScreen: null
+    readonly property string label: "Notifications"
+    readonly property string glyph: Notifs.doNotDisturb ? "󰂛" : (Notifs.hasUnread ? "󱅫" : "󰂚")
+    readonly property bool handlesWheel: false
+    readonly property alias tooltip: hint.text
+    Accessible.name: label
+    implicitWidth: Theme.compact ? 25 : 22
     implicitHeight: 22
 
     readonly property bool popoverOpen: Panels.isOpen("notifications")
@@ -22,7 +28,7 @@ Item {
 
     Text {
         anchors.centerIn: parent
-        text: Notifs.doNotDisturb ? "󰂛" : (Notifs.hasUnread ? "󱅫" : "󰂚")
+        text: root.glyph
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontLg
         color: root.popoverOpen ? Theme.primary
@@ -36,8 +42,8 @@ Item {
         visible: Notifs.unreadCount > 0
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.rightMargin: -3
-        anchors.topMargin: -3
+        anchors.rightMargin: Theme.compact ? 0 : -3
+        anchors.topMargin: Theme.compact ? 0 : -3
         width: Math.max(13, badge.implicitWidth + 5)
         height: 13
         radius: Theme.radiusPill
@@ -63,18 +69,17 @@ Item {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-        onClicked: mev => {
-            if (mev.button === Qt.RightButton) {
-                Notifs.doNotDisturb = !Notifs.doNotDisturb;
-            } else if (mev.button === Qt.MiddleButton) {
-                Notifs.clearHistory();
-            } else {
-                Panels.togglePopover("notifications", root.centreX());
-            }
-        }
+        onClicked: mev => root.activate(mev.button, root.centreX(), root.originScreen)
+    }
+
+    function activate(button, anchorX, screen) {
+        if (button === Qt.RightButton) Notifs.doNotDisturb = !Notifs.doNotDisturb;
+        else if (button === Qt.MiddleButton) Notifs.clearHistory();
+        else Panels.togglePopover("notifications", anchorX, screen);
     }
 
     BrixTooltip {
+        id: hint
         text: Notifs.doNotDisturb
               ? "Do not disturb  ·  right-click to resume"
               : (Notifs.count > 0

@@ -19,7 +19,7 @@ Singleton {
     id: root
 
     // "" | launcher | control | calendar | session | clipboard | notifications
-    //    | keyboard | audio | mic | bluetooth | network | power   (bar popovers)
+    //    | barOverflow | keyboard | audio | mic | bluetooth | network | power   (bar popovers)
     property string current: ""
 
     // Screen x of the bar item the open popover hangs under. One value is
@@ -28,19 +28,46 @@ Singleton {
     // positions are not fixed and a hardcoded offset would drift the moment a
     // machine has no battery or no bluetooth.
     property real popoverAnchorX: 0
+    // Only bar-originated Compact/Lean actions choose a particular output.
+    property var originScreen: null
+    property var overflowOwner: null
+    onCurrentChanged: if (current !== "barOverflow") overflowOwner = null
+    onOverflowOwnerChanged: if (!overflowOwner && current === "barOverflow") close()
+    Connections {
+        target: Theme
+        function onLayoutChanged() { if (root.isOpen("barOverflow")) root.close(); }
+    }
+
+    function toggleBarOverflow(bar, anchorX) {
+        if (current === "barOverflow" && overflowOwner === bar) { close(); return; }
+        overflowOwner = bar;
+        popoverAnchorX = anchorX;
+        open("barOverflow", bar.screen);
+    }
+
     // Sub-view inside the control center.
     readonly property var controlTabs: ["system", "connectivity", "displays", "ai", "other", "notifications"]
     property string controlTab: "system"
 
     readonly property bool anyOpen: current !== ""
 
-    function open(name) { current = name; }
-    function togglePopover(name, anchorX) {
-        popoverAnchorX = anchorX;
-        toggle(name);
+    // Notify the destination before mapping, including when an already-open
+    // popup is requested on another output. A closing popup keeps its screen.
+    signal openingOn(string name, var screen)
+    function open(name, screen) {
+        originScreen = screen || null;
+        openingOn(name, originScreen);
+        current = name;
     }
-    function close() { current = ""; }
-    function toggle(name) { current = (current === name) ? "" : name; }
+    function togglePopover(name, anchorX, screen) {
+        popoverAnchorX = anchorX;
+        toggle(name, screen);
+    }
+    function close() { current = ""; originScreen = null; }
+    function toggle(name, screen) {
+        if (current === name && (!screen || originScreen === screen)) close();
+        else open(name, screen);
+    }
     function isOpen(name) { return current === name; }
 
     // An unknown tab name would leave the control center on screen with every
@@ -49,17 +76,17 @@ Singleton {
         return controlTabs.indexOf(tab) !== -1 ? tab : "system";
     }
 
-    function openControl(tab) {
+    function openControl(tab, screen) {
         controlTab = resolveTab(tab);
-        current = "control";
+        open("control", screen);
     }
-    function toggleControl(tab) {
+    function toggleControl(tab, screen) {
         const want = resolveTab(tab);
-        if (current === "control" && controlTab === want) {
-            current = "";
+        if (current === "control" && controlTab === want && (!screen || originScreen === screen)) {
+            close();
         } else {
             controlTab = want;
-            current = "control";
+            open("control", screen);
         }
     }
 
@@ -73,6 +100,12 @@ Singleton {
         function close(): void { root.close(); }
         function control(tab: string): void { root.toggleControl(tab); }
         function state(): string { return root.current; }
+    }
+
+    IpcHandler {
+        target: "layout"
+        function get(): string { return Theme.layout; }
+        function set(value: string): void { Theme.setLayout(value); }
     }
 
     // Theme control, also reachable as `qs -c neobrix ipc call theme toggle`.

@@ -32,6 +32,8 @@ Item {
     // popover and the tab instantiate the same component, so a fix lands in
     // both. The click-handling bug in these rows was worth fixing once.
     property string show: "all"
+    readonly property bool stacked: Theme.compact && show === "all" && width < 500
+    implicitHeight: Theme.compact && show === "all" ? main.implicitHeight : 0
 
     // How much taller a row gets when its actions or passphrase field appear.
     //
@@ -160,6 +162,7 @@ Item {
     }
 
     ColumnLayout {
+        id: main
         anchors.fill: parent
         spacing: Theme.spaceMd
 
@@ -178,7 +181,7 @@ Item {
             // came out as an empty upper half with the bluetooth card squeezed
             // into the bottom. The links are 66px tall; they should take 66px.
             Layout.fillHeight: false
-            columns: root.show === "all" ? 2 : 1
+            columns: root.show === "all" && !root.stacked ? 2 : 1
             rowSpacing: Theme.spaceMd
             columnSpacing: Theme.spaceMd
 
@@ -232,14 +235,17 @@ Item {
 
 
         // ── the two radios, side by side ────────────────────────────────────
-        RowLayout {
+        GridLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: Theme.spaceMd
+            columns: root.stacked ? 1 : 2
+            rowSpacing: Theme.spaceMd
+            columnSpacing: Theme.spaceMd
 
             // ── Wi-Fi ───────────────────────────────────────────────────────
             BrixCard {
                 visible: root.showWifi && Net.hasWifi
+                Layout.minimumHeight: root.stacked ? 180 : 0
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 radius: Theme.radiusMd
@@ -695,6 +701,7 @@ Item {
             // ── Bluetooth ───────────────────────────────────────────────────
             BrixCard {
                 visible: root.showBt && Bt.available
+                Layout.minimumHeight: root.stacked ? 180 : 0
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 radius: Theme.radiusMd

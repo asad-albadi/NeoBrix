@@ -19,8 +19,8 @@ BrixPopup {
     alignment: "topAnchor"
     anchorX: Panels.popoverAnchorX
     scrimEnabled: false
-    contentWidth: 380
-    contentHeight: 440
+    contentWidth: fitWidth(380)
+    contentHeight: fitHeight(440)
 
     onPanelOpened: {
         Notifs.markAllRead();

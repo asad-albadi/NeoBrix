@@ -14,6 +14,7 @@ import qs.Services
 BrixCard {
     id: root
 
+    property bool compactPresentation: false
     implicitHeight: layout.implicitHeight + Theme.spaceSm * 2
     radius: Theme.radiusMd
     color: Theme.surface
@@ -128,6 +129,12 @@ BrixCard {
         color: Theme.surfaceAlt
         shadowOffset: 0
 
+        BrixTextHint {
+            parent: specRoot
+            hoverEnabled: root.compactPresentation
+            text: specRoot.label + "\n" + specRoot.value
+        }
+
         RowLayout {
             anchors.fill: parent
             anchors.leftMargin: Theme.spaceXs
@@ -155,6 +162,8 @@ BrixCard {
                 spacing: -2
 
                 Text {
+                    Layout.fillWidth: root.compactPresentation
+                    elide: root.compactPresentation ? Text.ElideRight : Text.ElideNone
                     text: specRoot.label
                     font.family: Theme.fontFamily
                     font.pixelSize: 7

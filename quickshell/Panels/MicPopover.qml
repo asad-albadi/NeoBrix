@@ -21,9 +21,9 @@ BrixPopup {
     // than what it is for, and the bar stays live underneath it.
     scrimEnabled: false
     anchorX: Panels.popoverAnchorX
-    contentWidth: 300
-    contentHeight: 104 + (Audio.sources.length > 1
-                         ? 20 + Math.min(Audio.sources.length, 4) * 26 : 0)
+    contentWidth: fitWidth(300)
+    contentHeight: fitHeight(104 + (picker.offersChoice
+                         ? 20 + Math.min(Audio.sources.length, 4) * 26 : 0))
 
     BrixCard {
         anchors.fill: parent
@@ -40,7 +40,8 @@ BrixPopup {
 
             Text {
                 Layout.fillWidth: true
-                text: Audio.hasSource ? Audio.sourceName : "No input device"
+                text: Audio.hasSource ? Audio.sourceName
+                    : Theme.compact && picker.offersChoice ? "Choose an input device" : "No input device"
                 elide: Text.ElideRight
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSm
@@ -49,6 +50,7 @@ BrixPopup {
             }
 
             RowLayout {
+                visible: !Theme.compact || Audio.hasSource
                 Layout.fillWidth: true
                 spacing: Theme.spaceSm
 
@@ -78,78 +80,20 @@ BrixPopup {
             }
 
             SectionHeader {
-                visible: Audio.sources.length > 1
+                visible: picker.offersChoice
                 text: "DEVICES"
                 Layout.fillWidth: true
             }
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-
-                Repeater {
-                    model: Audio.sources.length > 1 ? Audio.sources : []
-                    delegate: DeviceRow {
-                        required property var modelData
-                        node: modelData
-                        current: Audio.source === modelData
-                        onPicked: Audio.setDefaultSource(node)
-                    }
-                }
+            AudioDeviceList {
+                id: picker
+                hasDefault: Audio.hasSource
+                devices: Audio.sources
+                current: Audio.source
+                onPicked: node => Audio.setDefaultSource(node)
             }
 
-            Item { Layout.fillHeight: true }
-        }
-    }
-
-    // One selectable device; the mirror of AudioPopover's row.
-    component DeviceRow: Item {
-        id: rowRoot
-        property var node: null
-        property bool current: false
-        signal picked()
-
-        Layout.fillWidth: true
-        implicitHeight: 24
-
-        Rectangle {
-            anchors.fill: parent
-            radius: Theme.radiusXs
-            color: rowRoot.current ? Theme.secondary
-                 : rowMouse.containsMouse ? Theme.surfaceDeep : "transparent"
-        }
-
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: Theme.spaceXs
-            anchors.rightMargin: Theme.spaceXs
-            spacing: Theme.spaceXs
-
-            Text {
-                Layout.fillWidth: true
-                text: rowRoot.node
-                      ? (rowRoot.node.nickname || rowRoot.node.description || rowRoot.node.name)
-                      : ""
-                elide: Text.ElideRight
-                font.family: Theme.fontFamily
-                font.pixelSize: 9
-                color: rowRoot.current ? Theme.textOn(Theme.secondary) : Theme.foreground
-            }
-            Text {
-                visible: rowRoot.current
-                text: "󰄬"
-                font.family: Theme.fontFamily
-                font.pixelSize: 10
-                color: Theme.textOn(Theme.secondary)
-            }
-        }
-
-        MouseArea {
-            id: rowMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: rowRoot.picked()
+            Item { Layout.fillHeight: true; visible: !Theme.compact || !picker.offersChoice }
         }
     }
 }

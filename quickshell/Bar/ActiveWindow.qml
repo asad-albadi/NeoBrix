@@ -34,6 +34,8 @@ Item {
     readonly property var entry: appClass !== "" ? DesktopEntries.heuristicLookup(appClass) : null
     readonly property string iconName: entry && entry.icon ? entry.icon : appClass.toLowerCase()
 
+    Accessible.name: hasWindow ? title : "Desktop"
+    readonly property real naturalWidth: Math.min(maxWidth, label.implicitWidth + (image.visible ? image.implicitWidth + Theme.spaceSm : 0))
     implicitWidth: Math.min(maxWidth, row.implicitWidth)
     implicitHeight: Theme.barIslandHeight - Theme.spaceSm
     clip: true
@@ -45,13 +47,16 @@ Item {
         spacing: Theme.spaceSm
 
         IconImage {
+            id: image
             visible: root.hasWindow && source !== ""
             implicitSize: 17
             source: Quickshell.iconPath(root.iconName, true)
         }
 
         Text {
-            Layout.maximumWidth: root.maxWidth - 24
+            id: label
+            Layout.maximumWidth: Theme.compact ? Math.max(0, root.width - (image.visible ? image.width + Theme.spaceSm : 0))
+                                               : root.maxWidth - 24
             text: root.hasWindow ? root.title : "Desktop"
             elide: Text.ElideRight
             font.family: Theme.fontFamily
@@ -61,7 +66,15 @@ Item {
         }
     }
 
+    BrixTooltip {
+        anchorItem: root
+        text: root.title
+        visible: Theme.compact && root.hasWindow && label.truncated && hover.containsMouse
+    }
+
     MouseArea {
+        id: hover
+        hoverEnabled: Theme.compact
         anchors.fill: parent
         cursorShape: root.hasWindow ? Qt.PointingHandCursor : Qt.ArrowCursor
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton

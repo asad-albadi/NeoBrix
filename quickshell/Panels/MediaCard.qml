@@ -20,6 +20,7 @@ import qs.Services
 BrixCard {
     id: root
 
+    implicitHeight: Theme.compact ? Math.max(110, player.implicitHeight + Theme.spaceMd * 2) : 0
     radius: Theme.radiusMd
     color: Theme.surface
     shadowOffset: Theme.shadowSm
@@ -100,6 +101,7 @@ BrixCard {
     }
 
     ColumnLayout {
+        id: player
         anchors.fill: parent
         anchors.margins: Theme.spaceMd
         visible: root.showPlayer
@@ -113,6 +115,7 @@ BrixCard {
         BrixChip {
             visible: Media.identity !== ""
             text: Media.identity
+            maximumLabelWidth: Theme.compact ? Math.max(0, player.width - Theme.spaceMd) : Infinity
             accent: Theme.tertiary
             Layout.alignment: Qt.AlignRight
         }
@@ -191,6 +194,7 @@ BrixCard {
         Text {
             Layout.fillWidth: true
             text: Media.title !== "" ? Media.title : "Unknown track"
+            textFormat: Text.PlainText
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
             maximumLineCount: 2
@@ -205,6 +209,7 @@ BrixCard {
             Layout.fillWidth: true
             Layout.topMargin: -Theme.spaceXs
             text: Media.artist !== "" ? Media.artist : Media.identity
+            textFormat: Text.PlainText
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
             font.family: Theme.fontFamily
@@ -218,6 +223,7 @@ BrixCard {
             Layout.topMargin: -Theme.spaceXs
             visible: Media.album !== "" && Media.album !== Media.title
             text: Media.album
+            textFormat: Text.PlainText
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
             font.family: Theme.fontFamily
@@ -248,6 +254,7 @@ BrixCard {
 
             // Seekable: a real slider with a draggable handle.
             BrixSlider {
+                Accessible.name: "Seek"
                 Layout.fillWidth: true
                 visible: Media.canSeek && Media.length > 0
                 trackHeight: 10
@@ -294,6 +301,7 @@ BrixCard {
             spacing: Theme.spaceMd
 
             BrixIconButton {
+                Accessible.name: "Previous"
                 icon: "󰒮"
                 size: 30
                 accent: Theme.surfaceAlt
@@ -301,6 +309,7 @@ BrixCard {
                 onClicked: Media.previous()
             }
             BrixIconButton {
+                Accessible.name: Media.playing ? "Pause" : "Play"
                 icon: Media.playing ? "󰏤" : "󰐊"
                 size: 38
                 accent: Theme.primary
@@ -308,6 +317,7 @@ BrixCard {
                 onClicked: Media.toggle()
             }
             BrixIconButton {
+                Accessible.name: "Next"
                 icon: "󰒭"
                 size: 30
                 accent: Theme.surfaceAlt
@@ -328,6 +338,7 @@ BrixCard {
         }
 
         Flow {
+            id: players
             Layout.fillWidth: true
             visible: Media.players.length > 1
             spacing: Theme.spaceXs
@@ -338,6 +349,7 @@ BrixCard {
                 delegate: BrixButton {
                     required property var modelData
                     text: modelData.identity
+                    maximumLabelWidth: Theme.compact ? Math.max(0, players.width - hPadding * 2 - shadowOffset) : Infinity
                     fontSize: 8
                     vPadding: 3
                     accent: Theme.surfaceAlt

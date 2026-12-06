@@ -11,6 +11,8 @@ import qs.Services
 
 Item {
     id: root
+    readonly property bool narrow: Theme.compact && width < 500
+    implicitHeight: Theme.compact ? pageLayout.implicitHeight : 0
     property bool active: false
     property double nowMs: Date.now()
     property var selectedProvider: null
@@ -57,6 +59,7 @@ Item {
     }
 
     ColumnLayout {
+        id: pageLayout
         anchors.fill: parent
         spacing: Theme.spaceSm
 
@@ -65,8 +68,12 @@ Item {
             spacing: Theme.spaceSm
 
             ColumnLayout {
+                Layout.fillWidth: root.narrow
+                Layout.minimumWidth: 0
                 spacing: 0
                 Text {
+                    Layout.fillWidth: root.narrow
+                    wrapMode: root.narrow ? Text.Wrap : Text.NoWrap
                     text: root.selectedProvider ? root.selectedProvider.name.toUpperCase() + " SESSIONS"
                                                 : "AI ACCOUNTS"
                     font.family: Theme.fontFamily
@@ -75,6 +82,8 @@ Item {
                     color: Theme.foreground
                 }
                 Text {
+                    Layout.fillWidth: root.narrow
+                    wrapMode: root.narrow ? Text.Wrap : Text.NoWrap
                     text: root.selectedProvider ? "Local session history · newest first"
                                                 : "Vendor limits and activity recorded on this machine"
                     font.family: Theme.fontFamily
@@ -84,9 +93,11 @@ Item {
                 }
             }
 
-            Item { Layout.fillWidth: true }
+            Item { Layout.fillWidth: true; visible: !root.narrow }
 
             Text {
+                Layout.fillWidth: root.narrow
+                wrapMode: root.narrow ? Text.Wrap : Text.NoWrap
                 visible: Ai.error !== ""
                 text: Ai.error
                 font.family: Theme.fontFamily
@@ -114,10 +125,12 @@ Item {
             }
         }
 
-        RowLayout {
+        GridLayout {
             visible: root.selectedProvider === null
             Layout.fillWidth: true
-            spacing: Theme.spaceSm
+            columns: root.narrow ? 3 : 6
+            rowSpacing: Theme.spaceSm
+            columnSpacing: Theme.spaceSm
 
             Text {
                 text: "SHOW"
@@ -152,6 +165,7 @@ Item {
             Layout.fillHeight: true
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
+            wrapMode: root.narrow ? Text.WordWrap : Text.NoWrap
             text: "No AI accounts shown. Enable a provider above."
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSm
@@ -160,6 +174,7 @@ Item {
 
         Flickable {
             id: accountScroll
+            Layout.preferredHeight: Theme.compact ? accounts.implicitHeight + 12 : -1
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: root.selectedProvider === null && Ai.visibleProviders.length > 0
@@ -170,6 +185,7 @@ Item {
             ScrollBar.horizontal: ScrollBar { policy: accountScroll.contentWidth > accountScroll.width ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff }
 
         GridLayout {
+            id: accounts
             width: accountScroll.contentWidth - Theme.shadowSm
             height: accountScroll.height - 12
             columns: Math.max(1, Ai.visibleProviders.length)
@@ -183,6 +199,7 @@ Item {
                 delegate: BrixCard {
                     id: card
                     required property var modelData
+                    implicitHeight: Theme.compact ? cardContent.implicitHeight + Theme.spaceMd * 2 : 0
 
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -201,6 +218,7 @@ Item {
                                                            : modelData.id === "antigravity" ? "󰑣" : "󰨞"
 
                     ColumnLayout {
+                        id: cardContent
                         anchors.fill: parent
                         anchors.margins: Theme.spaceMd
                         spacing: Theme.spaceSm

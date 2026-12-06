@@ -9,6 +9,8 @@ import qs.Services
 
 Item {
     id: root
+    property var originScreen: null
+    Accessible.name: "Calendar"
 
     implicitWidth: pill.width
     implicitHeight: Theme.barIslandHeight - Theme.spaceSm
@@ -85,7 +87,7 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: Panels.toggle("calendar")
+        onClicked: Panels.toggle("calendar", root.originScreen)
     }
 
     BrixTooltip {

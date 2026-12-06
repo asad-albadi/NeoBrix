@@ -19,7 +19,7 @@ Item {
     property var monitor: null
 
     implicitWidth: row.implicitWidth
-    implicitHeight: Theme.barIslandHeight - Theme.spaceSm
+    implicitHeight: Theme.compact ? Theme.barIslandHeight : Theme.barIslandHeight - Theme.spaceSm
 
     readonly property var hyprWorkspaces: Hyprland.workspaces ? Hyprland.workspaces.values : []
 
@@ -64,18 +64,51 @@ Item {
         return null;
     }
 
+    // Keep normal wheel navigation on the row. Touch/drag and horizontal
+    // wheel input can inspect other chips without changing workspace.
+    Flickable {
+        id: viewport
+        anchors.fill: parent
+        contentWidth: row.implicitWidth
+        contentHeight: height
+        clip: Theme.compact
+        interactive: Theme.compact && contentWidth > width
+        boundsBehavior: Flickable.StopAtBounds
+        flickableDirection: Flickable.HorizontalFlick
+
+        function revealActive() {
+            if (!Theme.compact || width <= 0) { contentX = 0; return; }
+            for (let i = 0; i < chips.count; i++) {
+                const chip = chips.itemAt(i);
+                if (chip && (chip.active || chip.focused)) {
+                    const nearest = Math.max(chip.x + chip.width - width, Math.min(contentX, chip.x));
+                    contentX = Math.max(0, Math.min(contentWidth - width, nearest));
+                    break;
+                }
+            }
+        }
+        onWidthChanged: Qt.callLater(revealActive)
+        onContentWidthChanged: Qt.callLater(revealActive)
+    }
+
     RowLayout {
         id: row
-        anchors.centerIn: parent
+        parent: viewport.contentItem
+        anchors.verticalCenter: parent.verticalCenter
         spacing: Theme.spaceSm
 
         Repeater {
+            id: chips
             model: root.slots
 
             delegate: Item {
                 id: slot
                 required property var modelData
 
+                Accessible.name: "Workspace " + modelData.local
+                onXChanged: if (active || focused) Qt.callLater(viewport.revealActive)
+                onActiveChanged: if (active) Qt.callLater(viewport.revealActive)
+                onFocusedChanged: if (focused) Qt.callLater(viewport.revealActive)
                 readonly property var ws: modelData.ws
                 readonly property bool exists: ws !== null
                 readonly property bool focused: exists && ws.focused
@@ -118,6 +151,8 @@ Item {
 
                 BrixCard {
                     anchors.fill: parent
+                    anchors.topMargin: Theme.lean ? 1 : 0
+                    anchors.bottomMargin: Theme.lean ? 1 : 0
                     radius: Theme.radiusXs
                     shadowOffset: 0
                     border.width: slot.focused ? Theme.borderThick : Theme.border
@@ -225,7 +260,7 @@ Item {
         BrixCard {
             visible: root.specialWorkspace !== null
             Layout.preferredWidth: 24
-            Layout.preferredHeight: 24
+            Layout.preferredHeight: Theme.compact ? Math.min(24, Theme.barIslandHeight - 2 * Theme.border) : 24
             radius: Theme.radiusXs
             shadowOffset: 0
             color: Theme.tertiary
@@ -251,6 +286,11 @@ Item {
         anchors.fill: parent
         acceptedButtons: Qt.NoButton
         onWheel: wev => {
+            if (Theme.compact && Math.abs(wev.angleDelta.x) > Math.abs(wev.angleDelta.y)) {
+                viewport.contentX = Math.max(0, Math.min(viewport.contentWidth - viewport.width,
+                                                       viewport.contentX - wev.angleDelta.x / 2));
+                return;
+            }
             WorkspaceMode.enabled ? WorkspaceMode.cycle(wev.angleDelta.y > 0 ? -1 : 1, root.monitor.name)
                                   : Hypr.focusWorkspaceRelative(wev.angleDelta.y > 0 ? "m-1" : "m+1");
         }

@@ -18,6 +18,8 @@ import qs.Services
 BrixCard {
     id: root
 
+    readonly property bool outputChoiceAvailable: Audio.sinks.length > 1
+        || (Theme.compact && !Audio.hasSink && Audio.sinks.length === 1)
     implicitHeight: layout.implicitHeight + Theme.spaceSm * 2
     radius: Theme.radiusMd
     color: Theme.surface
@@ -33,6 +35,8 @@ BrixCard {
 
         Level {
             visible: Audio.hasSink
+            buttonName: "Mute speaker"
+            sliderName: "Speaker volume"
             Layout.fillWidth: true
             glyph: Audio.volumeIcon
             label: Audio.sinkName
@@ -44,6 +48,8 @@ BrixCard {
 
         Level {
             visible: Audio.hasSource
+            buttonName: "Mute microphone"
+            sliderName: "Microphone volume"
             Layout.fillWidth: true
             glyph: Audio.micIcon
             label: Audio.sourceName
@@ -55,6 +61,8 @@ BrixCard {
 
         Level {
             visible: Hw.hasBacklight
+            buttonName: "Backlight"
+            sliderName: "Brightness"
             Layout.fillWidth: true
             glyph: "󰃠"
             label: "Backlight"
@@ -64,7 +72,7 @@ BrixCard {
         }
 
         Text {
-            visible: !Audio.hasSink && !Audio.hasSource && !Hw.hasBacklight
+            visible: !Audio.hasSink && !Audio.hasSource && !Hw.hasBacklight && !root.outputChoiceAvailable
             Layout.fillWidth: true
             text: "No audio devices are exposed by PipeWire on this machine."
             wrapMode: Text.WordWrap
@@ -75,17 +83,19 @@ BrixCard {
 
         // Output picker — only interesting with more than one sink.
         Flow {
-            visible: Audio.sinks.length > 1
+            id: outputs
+            visible: root.outputChoiceAvailable
             Layout.fillWidth: true
             spacing: Theme.spaceXs
 
             Repeater {
-                model: Audio.sinks.length > 1 ? Audio.sinks : []
+                model: root.outputChoiceAvailable ? Audio.sinks : []
 
                 delegate: BrixButton {
                     id: sinkBtn
                     required property var modelData
                     text: modelData.nickname || modelData.description || modelData.name
+                    maximumLabelWidth: Theme.compact ? Math.max(0, outputs.width - hPadding * 2 - shadowOffset) : Infinity
                     fontSize: 8
                     vPadding: 3
                     accent: Theme.surfaceAlt
@@ -99,6 +109,8 @@ BrixCard {
 
     component Level: RowLayout {
         id: levelRoot
+        property string buttonName: ""
+        property string sliderName: ""
         property string glyph: ""
         property string label: ""
         property color accent: Theme.primary
@@ -109,6 +121,7 @@ BrixCard {
         spacing: Theme.spaceSm
 
         BrixIconButton {
+            Accessible.name: levelRoot.buttonName
             icon: levelRoot.glyph
             size: 24
             radius: Theme.radiusXs
@@ -125,7 +138,13 @@ BrixCard {
 
             Text {
                 Layout.fillWidth: true
+                id: deviceLabel
                 text: levelRoot.label
+                BrixTextHint {
+                    parent: deviceLabel
+                    hoverEnabled: Theme.compact && deviceLabel.truncated
+                    text: deviceLabel.text
+                }
                 elide: Text.ElideRight
                 font.family: Theme.fontFamily
                 font.pixelSize: 8
@@ -134,6 +153,7 @@ BrixCard {
 
             BrixSlider {
                 Layout.fillWidth: true
+                Accessible.name: levelRoot.sliderName
                 trackHeight: 12
                 value: levelRoot.value
                 accent: levelRoot.accent

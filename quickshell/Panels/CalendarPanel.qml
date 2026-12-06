@@ -15,8 +15,8 @@ BrixPopup {
 
     panel: "calendar"
     alignment: "topRight"
-    contentWidth: 324
-    contentHeight: 384
+    contentWidth: fitWidth(324)
+    contentHeight: fitHeight(384)
 
     onPanelOpened: { monthOffset = 0; SysInfo.subscribe(); }
     onPanelClosed: SysInfo.unsubscribe()

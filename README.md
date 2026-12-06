@@ -34,6 +34,7 @@ curl -fsSL https://raw.githubusercontent.com/asad-albadi/NeoBrix/main/install/bo
   Codex, Claude Code, Cursor and Antigravity CLI account usage
 - NeoBrix and LifeBinder color families, each with `dawn` (light) and `dusk`
   (dark), with matching wallpapers and application themes
+- Optional Compact and Lean desktop layouts, with Classic NeoBrix as the default
 - Hyprland workflow with scratchpad, optional per-monitor workspaces,
   window/workspace controls, lock, idle and suspend integration
 - Live keyboard-layout indicator in the top-right bar; click it to select a layout
@@ -163,6 +164,12 @@ Choose **NeoBrix original** or **LifeBinder** in **Control Center → Other
 settings → Appearance**, then select **Light (Dawn)** or **Dark (Dusk)**.
 The family changes colors across the desktop and supported applications; shapes,
 fonts, spacing and behavior stay the same. NeoBrix original remains the default.
+
+Choose **Classic NeoBrix**, **Compact** or **Lean** in the same Appearance
+section. Compact and Lean tighten spacing and lower the bar height in two steps.
+The Control Center keeps its familiar card and control positions and the same
+preferred frame size. Layout is saved separately from colors and applies to the
+desktop shell; application layouts and workspace assignments stay unchanged.
 See [Theming](https://github.com/asad-albadi/NeoBrix/wiki/Reference#theme-architecture).
 
 ### Built with AI assistance

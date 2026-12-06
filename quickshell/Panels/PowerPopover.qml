@@ -21,7 +21,7 @@ BrixPopup {
     alignment: "topAnchor"
     scrimEnabled: false
     anchorX: Panels.popoverAnchorX
-    contentWidth: 286
+    contentWidth: fitWidth(286)
     contentHeight: Hw.hasBattery ? 176 : 122
 
     readonly property var battery: UPower.displayDevice

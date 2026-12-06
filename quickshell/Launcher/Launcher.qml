@@ -21,8 +21,8 @@ BrixPopup {
     onPanelOpened: { list.currentIndex = 0; input.forceActiveFocus(); }
 
     alignment: "center"
-    contentWidth: 560
-    contentHeight: 460
+    contentWidth: fitWidth(560)
+    contentHeight: fitHeight(460)
 
     onOpenChanged: if (open) input.text = ""
     readonly property var results: Apps.search(input.text)

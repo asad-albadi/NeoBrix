@@ -11,16 +11,20 @@ import qs.Notifications
 
 Item {
     id: root
+    readonly property bool narrow: Theme.compact && width < 400
 
     ColumnLayout {
         anchors.fill: parent
         spacing: Theme.spaceSm
 
-        RowLayout {
+        GridLayout {
             Layout.fillWidth: true
-            spacing: Theme.spaceSm
+            columns: root.narrow ? 3 : 5
+            columnSpacing: Theme.spaceSm
+            rowSpacing: Theme.spaceSm
 
             Text {
+                Layout.columnSpan: root.narrow ? 3 : 1
                 text: Notifs.count > 0
                       ? Notifs.count + (Notifs.count === 1 ? " notification" : " notifications")
                       : "No notifications"
@@ -30,7 +34,7 @@ Item {
                 color: Theme.foreground
             }
 
-            Item { Layout.fillWidth: true }
+            Item { Layout.fillWidth: true; visible: !root.narrow }
 
             Text {
                 text: "DO NOT DISTURB"

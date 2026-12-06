@@ -17,16 +17,24 @@ Item {
 
     property bool active: false
 
-    RowLayout {
+    // Keep the three familiar groups together. Fold them into a scrolling
+    // column only when the monitor cannot fit the dashboard side by side.
+    readonly property bool stacked: Theme.compact && width < 740
+    implicitHeight: dashboard.implicitHeight
+
+    GridLayout {
+        id: dashboard
         anchors.fill: parent
-        spacing: Theme.spaceMd
+        columns: root.stacked ? 1 : 3
+        rowSpacing: Theme.spaceMd
+        columnSpacing: Theme.spaceMd
 
         // ── column 1: identity + quick actions ──────────────────────────────
         ColumnLayout {
-            Layout.fillWidth: false
-            Layout.preferredWidth: 190
-            Layout.minimumWidth: 190
-            Layout.maximumWidth: 190
+            Layout.fillWidth: root.stacked
+            Layout.preferredWidth: root.stacked ? -1 : 190
+            Layout.minimumWidth: root.stacked ? 0 : 190
+            Layout.maximumWidth: root.stacked ? Number.POSITIVE_INFINITY : 190
             Layout.fillHeight: true
             spacing: Theme.spaceMd
 
@@ -85,6 +93,9 @@ Item {
 
                     Text {
                         Layout.alignment: Qt.AlignHCenter
+                        Layout.fillWidth: Theme.compact
+                        horizontalAlignment: Text.AlignHCenter
+                        elide: Theme.compact ? Text.ElideRight : Text.ElideNone
                         text: SysInfo.username + "@" + SysInfo.hostname
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontXs
@@ -110,7 +121,9 @@ Item {
                 color: Theme.surface
                 shadowOffset: Theme.shadowSm
 
+                implicitHeight: actions.implicitHeight + Theme.spaceSm * 2
                 ColumnLayout {
+                    id: actions
                     anchors.fill: parent
                     anchors.margins: Theme.spaceSm
                     spacing: Theme.spaceXs
@@ -239,8 +252,12 @@ Item {
                         }
 
                         ColumnLayout {
+                            Layout.fillWidth: Theme.compact
+                            Layout.minimumWidth: Theme.compact ? 0 : -1
                             spacing: 0
                             Text {
+                                Layout.fillWidth: Theme.compact
+                                elide: Theme.compact ? Text.ElideRight : Text.ElideNone
                                 text: Qt.formatDateTime(clock.date, "dddd").toUpperCase()
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontXs
@@ -248,12 +265,16 @@ Item {
                                 color: Theme.foreground
                             }
                             Text {
+                                Layout.fillWidth: Theme.compact
+                                elide: Theme.compact ? Text.ElideRight : Text.ElideNone
                                 text: Qt.formatDateTime(clock.date, "MMMM d, yyyy")
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSm
                                 color: Theme.foregroundDim
                             }
                             Text {
+                                Layout.fillWidth: Theme.compact
+                                elide: Theme.compact ? Text.ElideRight : Text.ElideNone
                                 text: "UP " + SysInfo.uptimeText
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontXs
@@ -264,10 +285,10 @@ Item {
 
                         Item { Layout.fillWidth: true }
 
-                        BrixIconButton {
+                        CompactIconButton {
                             icon: "󰃭"
                             accent: Theme.tertiary
-                            tooltip: "Calendar"
+                            label: "Calendar"
                             onClicked: { Panels.close(); Panels.open("calendar"); }
                         }
                     }
@@ -278,6 +299,7 @@ Item {
             // Audio card — output level, microphone level and output device
             // selection, all straight from PipeWire.
             LevelsCard {
+                visible: !Theme.compact || Audio.hasSink || Audio.hasSource || Hw.hasBacklight || outputChoiceAvailable
                 Layout.fillWidth: true
                 Layout.fillHeight: false
             }
@@ -297,14 +319,14 @@ Item {
         // stretch too, so the extra height goes into the rows rather than into
         // an empty strip under the last one.
         ColumnLayout {
-            Layout.fillWidth: false
-            Layout.preferredWidth: 250
-            Layout.minimumWidth: 250
-            Layout.maximumWidth: 250
+            Layout.fillWidth: root.stacked
+            Layout.preferredWidth: root.stacked ? -1 : 250
+            Layout.minimumWidth: root.stacked ? 0 : 250
+            Layout.maximumWidth: root.stacked ? Number.POSITIVE_INFINITY : 250
             Layout.fillHeight: true
             spacing: Theme.spaceMd
 
-            SpecsCard { Layout.fillWidth: true; Layout.fillHeight: true }
+            SpecsCard { Layout.fillWidth: true; Layout.fillHeight: true; compactPresentation: Theme.compact }
             ResourcesCard { Layout.fillWidth: true; Layout.fillHeight: true }
         }
     }
@@ -318,6 +340,9 @@ Item {
         signal activated()
 
         implicitHeight: 28
+        Accessible.name: label
+        Accessible.role: Accessible.Button
+        Accessible.onPressAction: activated()
 
         BrixCard {
             anchors.fill: parent

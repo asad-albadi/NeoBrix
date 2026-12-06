@@ -173,6 +173,7 @@ class PaletteFamilyRuntimeTest(unittest.TestCase):
         module.mkdir()
         source = (REPO / "quickshell/Theme/Theme.qml").read_text().replace(
             'Quickshell.statePath("theme-mode")', json.dumps(str(self.root / "theme-mode")))
+        shutil.copyfile(REPO / "quickshell/Theme/LayoutProfiles.js", module / "LayoutProfiles.js")
         (module / "Theme.qml").write_text(source)
         (module / "qmldir").write_text("singleton Theme 1.0 Theme.qml\n")
         binary = self.root / "bin"

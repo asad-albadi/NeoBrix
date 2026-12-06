@@ -47,10 +47,35 @@ PanelWindow {
     property int contentWidth: 400
     property int contentHeight: 300
 
+    function fitWidth(preferred) {
+        return Theme.compact && width > 0 ? Math.max(1, Math.min(preferred, width - sideMargin * 2)) : preferred;
+    }
+    function fitHeight(preferred) {
+        if (!Theme.compact || height <= 0) return preferred;
+        const margins = alignment.startsWith("top") ? edgeMargin + sideMargin : sideMargin * 2;
+        return Math.max(1, Math.min(preferred, height - margins));
+    }
+
     // Centred under anchorX, but never off-screen: a popover under the last
     // indicator would otherwise hang past the right edge.
     readonly property int anchoredX: Math.round(Math.max(sideMargin,
         Math.min(anchorX - contentWidth / 2, width - contentWidth - sideMargin)))
+
+    // A handoff can map another popup while this one still animates closed.
+    // Keep each window's requested output until its own close timer unmaps it.
+    property var requestedScreen: null
+    Connections {
+        target: Panels
+        function onOpeningOn(name, screen) {
+            if (name === root.panel) root.requestedScreen = Theme.compact ? screen : null;
+        }
+    }
+    Binding {
+        target: root
+        property: "screen"
+        when: root.requestedScreen !== null && (root.open || root.rendered)
+        value: root.requestedScreen
+    }
 
     signal panelClosed()
     signal panelOpened()
@@ -113,7 +138,10 @@ PanelWindow {
     Timer {
         id: closeTimer
         interval: Theme.durNormal
-        onTriggered: root.rendered = false
+        onTriggered: {
+            root.rendered = false;
+            root.requestedScreen = null;
+        }
     }
 
     // Scrim / click-outside catcher.

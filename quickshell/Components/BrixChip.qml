@@ -12,6 +12,7 @@ Item {
     property color accent: Theme.secondary
     property color textColor: Theme.textOn(accent)
     property int fontSize: Theme.fontXs
+    property real maximumLabelWidth: Infinity
     property int shadowOffset: 0
     property int radius: Theme.radiusPill
 
@@ -24,6 +25,12 @@ Item {
         radius: root.radius
         color: root.accent
         shadowOffset: root.shadowOffset
+    }
+
+    BrixTextHint {
+        parent: root
+        hoverEnabled: label.truncated && isFinite(root.maximumLabelWidth)
+        text: root.text
     }
 
     RowLayout {
@@ -40,8 +47,12 @@ Item {
             color: root.textColor
         }
         Text {
+            id: label
             visible: root.text !== ""
+            Layout.maximumWidth: root.maximumLabelWidth
             text: root.text
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
             font.family: Theme.fontFamily
             font.pixelSize: root.fontSize
             font.weight: Theme.weightBold

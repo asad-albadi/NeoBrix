@@ -1,22 +1,7 @@
-// ─────────────────────────────────────────────────────────────────────────────
-//  Control center — the Neobrix "dashboard".
-//
-//  Three tabs share one window:
-//    system        · identity, clock, audio/mic levels, system specs, resources,
-//                    media, quick actions
-//    connectivity  · the wired link, Wi-Fi and Bluetooth
-//    notifications · the notification centre
-//
-//  Connectivity used to be a card in the SYSTEM tab's right-hand column. That
-//  only fitted on hardware with no wireless and no Bluetooth: with both present
-//  the Bluetooth block was clipped off the bottom of the card.
-//
-//  Sampling is reference-counted: SysInfo only reads /proc and Media only ticks
-//  its position while this panel is actually open.
-// ─────────────────────────────────────────────────────────────────────────────
-
+// The panel owns the sampling subscriptions across tab and layout changes.
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls as Controls
 import Quickshell
 import qs.Theme
 import qs.Components
@@ -27,8 +12,13 @@ BrixPopup {
 
     panel: "control"
     alignment: "center"
-    contentWidth: Math.min(840, screen ? screen.width - Theme.spaceXl * 2 : 840)
-    contentHeight: Math.min(520, screen ? screen.height - Theme.barExclusive * 2 : 520)
+    readonly property int availableWidth: Theme.compact && width > 0 ? width
+        : screen ? screen.width : Theme.controlCenterWidth
+    readonly property int availableHeight: Theme.compact && height > 0 ? height
+        : screen ? screen.height : 520 + Theme.barExclusive * 2
+    contentWidth: Math.max(1, Math.min(Theme.controlCenterWidth, availableWidth - 40))
+    // Keep the frame stable while switching tabs; long content scrolls inside it.
+    contentHeight: Math.max(1, Math.min(availableHeight - Theme.barExclusive * 2, 520))
 
     onPanelOpened: {
         SysInfo.subscribe();
@@ -57,135 +47,94 @@ BrixPopup {
             anchors.margins: Theme.spaceMd
             spacing: Theme.spaceMd
 
-            // ── tab strip ───────────────────────────────────────────────────
-            RowLayout {
+            Item {
                 Layout.fillWidth: true
-                spacing: Theme.spaceSm
+                implicitHeight: Math.max(tabs.implicitHeight, tools.implicitHeight)
 
-                BrixButton {
-                    text: "SYSTEM"
-                    icon: "󰒓"
-                    fontSize: Theme.fontSm
-                    active: Panels.controlTab === "system"
-                    activeAccent: Theme.secondary
-                    accent: Theme.surface
-                    onClicked: Panels.controlTab = "system"
+                Flow {
+                    id: tabs
+                    anchors.left: parent.left
+                    anchors.right: tools.left
+                    anchors.rightMargin: Theme.spaceSm
+                    spacing: Theme.spaceSm
+                    ControlTabs {}
                 }
-
-                BrixButton {
-                    text: "CONNECTIVITY"
-                    icon: Net.connected ? Net.icon : "󰤭"
-                    fontSize: Theme.fontSm
-                    active: Panels.controlTab === "connectivity"
-                    activeAccent: Theme.info
-                    accent: Theme.surface
-                    onClicked: Panels.controlTab = "connectivity"
-                }
-
-                BrixButton {
-                    text: "DISPLAYS"
-                    icon: "󰍹"
-                    fontSize: Theme.fontSm
-                    active: Panels.controlTab === "displays"
-                    activeAccent: Theme.tertiary
-                    accent: Theme.surface
-                    onClicked: Panels.controlTab = "displays"
-                }
-
-                BrixButton {
-                    text: "AI"
-                    icon: "󱙺"
-                    fontSize: Theme.fontSm
-                    active: Panels.controlTab === "ai"
-                    activeAccent: Theme.warning
-                    accent: Theme.surface
-                    onClicked: Panels.controlTab = "ai"
-                }
-
-                BrixButton {
-                    text: "NOTIFICATIONS"
-                    icon: Notifs.count > 0 ? "󱅫" : "󰂚"
-                    fontSize: Theme.fontSm
-                    active: Panels.controlTab === "notifications"
-                    activeAccent: Theme.pink
-                    accent: Theme.surface
-                    onClicked: {
-                        Panels.controlTab = "notifications";
-                        Notifs.markAllRead();
-                    }
-                }
-
-                BrixButton {
-                    text: "OTHER"
-                    icon: "󰒓"
-                    fontSize: Theme.fontSm
-                    active: Panels.controlTab === "other"
-                    activeAccent: Theme.tertiary
-                    accent: Theme.surface
-                    onClicked: Panels.controlTab = "other"
-                }
-
-                Item { Layout.fillWidth: true }
-
-                BrixIconButton {
-                    icon: Theme.dark ? "󰖨" : "󰖔"
-                    tooltip: Theme.dark ? "Switch to light theme" : "Switch to dark theme"
-                    accent: Theme.surface
-                    onClicked: Theme.toggleMode()
-                }
-
-                BrixIconButton {
-                    icon: "󰐥"
-                    accent: Theme.error
-                    tooltip: "Session"
-                    onClicked: Panels.open("session")
-                }
-
-                BrixIconButton {
-                    icon: "󰅖"
-                    accent: Theme.surface
-                    tooltip: "Close"
-                    onClicked: Panels.close()
+                ControlTools {
+                    id: tools
+                    anchors.right: parent.right
                 }
             }
 
-            // ── content ─────────────────────────────────────────────────────
-            Item {
+            Flickable {
+                id: page
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                Layout.minimumHeight: 0
+                readonly property bool fit: Panels.controlTab === "system" || Panels.controlTab === "other"
+                readonly property real naturalHeight: Theme.shadowSm + (Panels.controlTab === "system"
+                    ? systemView.implicitHeight : other.implicitHeight)
+                contentWidth: width
+                contentHeight: Theme.compact ? Math.max(height, fit ? naturalHeight : rich.implicitHeight) : height
+                clip: Theme.compact
+                interactive: Theme.compact && contentHeight > height
+                boundsBehavior: Flickable.StopAtBounds
+                flickableDirection: Flickable.VerticalFlick
+                Controls.ScrollBar.vertical: Controls.ScrollBar {
+                    policy: page.interactive ? Controls.ScrollBar.AsNeeded : Controls.ScrollBar.AlwaysOff
+                }
+
+                Connections {
+                    target: Panels
+                    function onControlTabChanged() { page.contentY = 0; }
+                }
 
                 SystemTab {
-                    anchors.fill: parent
+                    id: systemView
                     visible: Panels.controlTab === "system"
                     active: root.open && visible
-                }
-
-                ConnectivityTab {
-                    anchors.fill: parent
-                    visible: Panels.controlTab === "connectivity"
-                    active: root.open && visible
-                }
-
-                DisplaysTab {
-                    anchors.fill: parent
-                    visible: Panels.controlTab === "displays"
-                    active: root.open && visible
-                }
-
-                AiTab {
-                    anchors.fill: parent
-                    visible: Panels.controlTab === "ai"
-                    active: root.open && visible
+                    width: page.width - (Theme.compact ? Theme.shadowSm : 0)
+                    height: Theme.compact ? Math.max(page.height, implicitHeight) : page.height
                 }
 
                 OtherTab {
-                    anchors.fill: parent
+                    id: other
                     visible: Panels.controlTab === "other"
+                    width: page.width - (Theme.compact ? Theme.shadowSm : 0)
+                    height: Theme.compact ? implicitHeight : page.height
                 }
 
-                NotificationCenter {
-                    anchors.fill: parent
-                    visible: Panels.controlTab === "notifications"
+                Item {
+                    id: rich
+                    width: page.width
+                    height: Theme.compact ? Math.max(page.height, implicitHeight) : page.height
+                    // Individual lists keep their own scroll positions. The
+                    // outer viewport scrolls only when the page itself cannot fit.
+                    implicitHeight: Panels.controlTab === "displays" ? displays.implicitHeight
+                        : Panels.controlTab === "connectivity" ? connectivity.implicitHeight
+                        : Panels.controlTab === "ai" ? ai.implicitHeight : 0
+
+                    ConnectivityTab {
+                        id: connectivity
+                        anchors.fill: parent
+                        visible: Panels.controlTab === "connectivity"
+                        active: root.open && visible
+                    }
+                    DisplaysTab {
+                        id: displays
+                        anchors.fill: parent
+                        visible: Panels.controlTab === "displays"
+                        active: root.open && visible
+                    }
+                    AiTab {
+                        id: ai
+                        anchors.fill: parent
+                        visible: Panels.controlTab === "ai"
+                        active: root.open && visible
+                    }
+                    NotificationCenter {
+                        anchors.fill: parent
+                        visible: Panels.controlTab === "notifications"
+                    }
                 }
             }
         }

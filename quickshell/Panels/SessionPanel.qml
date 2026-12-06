@@ -15,7 +15,7 @@ BrixPopup {
 
     panel: "session"
     alignment: "center"
-    contentWidth: 460
+    contentWidth: fitWidth(460)
     contentHeight: pending === "" ? 210 : 250
     onPanelClosed: pending = ""
 
@@ -80,6 +80,8 @@ BrixPopup {
                 }
                 Item { Layout.fillWidth: true }
                 Text {
+                    Layout.maximumWidth: Theme.compact ? root.contentWidth * 0.55 : Infinity
+                    elide: Text.ElideRight
                     text: SysInfo.username + "@" + SysInfo.hostname
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontXs
@@ -87,10 +89,12 @@ BrixPopup {
                 }
             }
 
-            RowLayout {
+            GridLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                spacing: Theme.spaceSm
+                columns: Theme.compact && root.contentWidth < 400 ? 3 : root.actions.length
+                rowSpacing: Theme.spaceSm
+                columnSpacing: Theme.spaceSm
 
                 Repeater {
                     model: root.actions

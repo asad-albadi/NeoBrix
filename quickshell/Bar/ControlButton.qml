@@ -11,6 +11,8 @@ import qs.Services
 
 Item {
     id: root
+    property var originScreen: null
+    Accessible.name: "Control center"
 
     // The colour of the island this sits on, so the glyph can be drawn against
     // it rather than against the bar.
@@ -39,7 +41,7 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: Panels.toggleControl("system")
+        onClicked: Panels.toggleControl("system", root.originScreen)
     }
 
     BrixTooltip {

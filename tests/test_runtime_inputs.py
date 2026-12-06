@@ -37,6 +37,7 @@ class RuntimeInputTest(unittest.TestCase):
 import QtQuick
 QtObject {
     property string current: ""
+    signal openingOn(string name, var screen)
     function isOpen(name) { return current === name }
     function open(name) { current = name }
     function toggle(name) { current = current === name ? "" : name }

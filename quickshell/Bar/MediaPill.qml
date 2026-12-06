@@ -10,6 +10,7 @@ import qs.Services
 Item {
     id: root
 
+    property var originScreen: null
     property int maxTitleWidth: 150
 
     implicitWidth: row.implicitWidth + Theme.spaceMd * 2
@@ -65,7 +66,7 @@ Item {
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.RightButton
-        onClicked: Panels.openControl("system")
+        onClicked: Panels.openControl("system", root.originScreen)
     }
 
     component Ctl: Item {
