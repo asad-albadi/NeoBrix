@@ -20,8 +20,7 @@
 
 ## Install
 
-On CachyOS or Arch, this command installs from `main`. The Compact and Lean
-presets documented here are available on the feature branch.
+On CachyOS or Arch:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/asad-albadi/NeoBrix/main/install/bootstrap.sh | bash
@@ -213,7 +212,7 @@ install those two from the AUR yourself. See [Dependencies](https://github.com/a
 
 ## Screenshots
 
-### Desktop spacing preview
+### Desktop spacing gallery
 
 Compact and Lean with the LifeBinder palette, captured with demo data.
 See the [full layout gallery](https://github.com/asad-albadi/NeoBrix/wiki/Reference#layout-and-palette-gallery)
