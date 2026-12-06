@@ -39,6 +39,7 @@ sys.exit(int(os.environ.get("HERDR_TEST_OFFLINE", "0")))
 ''')
         self.binary.chmod(0o700)
         self.env = os.environ | {"HOME": str(self.home), "XDG_CONFIG_HOME": str(self.config),
+                                 "XDG_STATE_HOME": str(self.home / "state"),
                                  "HERDR_TEST_LOG": str(self.log),
                                  "PATH": str(self.bin) + ":/usr/bin:/bin"}
         self.env.pop("HERDR_APP_HOME", None)

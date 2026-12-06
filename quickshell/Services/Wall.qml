@@ -27,8 +27,9 @@ Singleton {
                                          || Quickshell.env("HOME") + "/.local/state")
                                         + "/neobrix/wallpaper"
     readonly property string wallpaperDir: (Quickshell.env("NEOBRIX_WALLPAPERS")
-                                            || Quickshell.env("HOME")
-                                               + "/.local/share/neobrix/wallpapers")
+                                            || (Quickshell.env("XDG_DATA_HOME")
+                                                || Quickshell.env("HOME") + "/.local/share")
+                                               + "/neobrix/wallpapers")
 
     // Absolute path of the current wallpaper, or "" when none is set.
     property string current: ""
@@ -59,20 +60,29 @@ Singleton {
     function pairedWith(path, mode) {
         const m = /^(.*)-(dawn|dusk)\.(png|jpg|jpeg|webp)$/.exec(path);
         if (!m) return "";
-        const want = m[1] + "-" + mode + "." + m[3];
+        const builtin = /^(.*\/)(neobrix|lifebinder)(-blocks)?$/.exec(m[1]);
+        const stem = builtin ? builtin[1] + Theme.family + (builtin[3] || "") : m[1];
+        const want = stem + "-" + mode + "." + m[3];
         return available.indexOf(want) !== -1 ? want : "";
     }
 
+    function isBuiltin(path) {
+        return path.startsWith(wallpaperDir + "/")
+            && /\/(neobrix|lifebinder)(-blocks)?-(dawn|dusk)\.png$/.test(path);
+    }
+
     readonly property bool onPairedWallpaper:
-        current !== "" && (pairedWith(current, "dawn") !== ""
-                        || pairedWith(current, "dusk") !== "" || /-(dawn|dusk)\./.test(current))
+        isBuiltin(current) || pairedWith(current, Theme.dark ? "dawn" : "dusk") !== ""
 
     // Follows the theme: dawn/dusk each have a matching wallpaper if present.
     function matchTheme(mode) {
         const paired = pairedWith(current, mode);
-        if (paired !== "") { setWallpaper(paired); return true; }
+        if (paired !== "") {
+            if (paired !== current) setWallpaper(paired);
+            return true;
+        }
         // No pair for the current image — fall back to the default for the mode.
-        const want = "neobrix-" + mode + ".png";
+        const want = Theme.family + "-" + mode + ".png";
         for (const p of available)
             if (p.endsWith(want)) { setWallpaper(p); return true; }
         return false;
@@ -86,6 +96,14 @@ Singleton {
         function onModeChanged() {
             if (root.onPairedWallpaper)
                 root.matchTheme(Theme.mode);
+        }
+        function onFamilyChanged() {
+            root.refresh();
+            if (root.isBuiltin(root.current))
+                root.matchTheme(Theme.mode);
+        }
+        function onApplyingChanged() {
+            if (!Theme.applying) root.refresh();
         }
     }
 
@@ -121,7 +139,11 @@ Singleton {
         running: true
         stdout: StdioCollector {
             onStreamFinished: {
-                const list = text.split("\n").filter(l => l.trim() !== "");
+                const list = text.split("\n").filter(path => {
+                    if (path.trim() === "") return false;
+                    const builtin = /\/(neobrix|lifebinder)(-blocks)?-(dawn|dusk)\.png$/.exec(path);
+                    return !builtin || builtin[1] === Theme.family;
+                });
                 root.available = list;
                 // Fall back to the first wallpaper only once we know there is no
                 // saved selection. This listing usually finishes before the state
@@ -131,6 +153,7 @@ Singleton {
                 // after a reboot.
                 if (root.selectionResolved && root.current === "" && list.length > 0)
                     root.setWallpaper(list[0]);
+                if (root.isBuiltin(root.current)) root.matchTheme(Theme.mode);
             }
         }
     }
@@ -141,6 +164,7 @@ Singleton {
     onSelectionResolvedChanged: {
         if (selectionResolved && current === "" && available.length > 0)
             setWallpaper(available[0]);
+        if (selectionResolved && isBuiltin(current)) matchTheme(Theme.mode);
     }
 
     function refresh() { lister.running = true; }

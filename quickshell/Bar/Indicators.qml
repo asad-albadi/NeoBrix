@@ -87,7 +87,7 @@ Item {
         Glyph {
             visible: Idle.inhibited
             glyph: "󰅶"
-            color: Theme.warning
+            color: Theme.warningText
             tooltip: "Keeping awake · nothing will dim, lock or suspend"
             onClicked: Idle.toggle()
         }

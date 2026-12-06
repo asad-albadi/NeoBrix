@@ -16,7 +16,8 @@
 
 set -euo pipefail
 
-WALL_DIR="${NEOBRIX_WALLPAPERS:-$HOME/.local/share/neobrix/wallpapers}"
+source "$(dirname "$(readlink -f "$0")")/lib/palette.sh"
+WALL_DIR="${NEOBRIX_WALLPAPERS:-${XDG_DATA_HOME:-$HOME/.local/share}/neobrix/wallpapers}"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/neobrix"
 STATE_FILE="$STATE_DIR/wallpaper"
 
@@ -25,9 +26,18 @@ mkdir -p "$WALL_DIR" "$STATE_DIR"
 die() { printf 'neobrix-wallpaper: %s\n' "$*" >&2; exit 1; }
 
 list_walls() {
+    local family path name
+    family=$(neobrix_palette_family)
     find "$WALL_DIR" -maxdepth 1 -type f \
         \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) \
-        | sort
+        | sort | while IFS= read -r path; do
+            name=${path##*/}
+            if [[ "$name" =~ ^(neobrix|lifebinder)(-blocks)?-(dawn|dusk)\.png$ \
+                  && "${BASH_REMATCH[1]}" != "$family" ]]; then
+                continue
+            fi
+            printf '%s\n' "$path"
+        done
 }
 
 current_wall() {
@@ -93,7 +103,8 @@ theme() {
     # before assigning any of them, so referring to $mode on the same line is
     # unbound under `set -u`.
     local mode="${1:-dawn}"
-    local want="$WALL_DIR/neobrix-$mode.png"
+    local family; family=$(neobrix_palette_family)
+    local want="$WALL_DIR/$family-$mode.png"
     [[ -f "$want" ]] || die "no wallpaper for theme '$mode' ($want)"
     apply "$want"
 }

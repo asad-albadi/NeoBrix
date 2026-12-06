@@ -125,6 +125,7 @@ class DesktopConfigProtocolTest(unittest.TestCase):
         self.backend = self.home / 'backend'
         self.log = self.home / 'calls.jsonl'
         self.env = os.environ | {'HOME': str(self.home), 'CODEX_HOME': str(self.home),
+                                 'XDG_STATE_HOME': str(self.home / 'state'),
                                  'NEOBRIX_CHATGPT_CODEX': str(self.backend), 'RPC_TEST_LOG': str(self.log)}
 
     def run_backend(self, source):

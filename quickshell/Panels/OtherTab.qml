@@ -19,6 +19,89 @@ Item {
 
         BrixCard {
             Layout.fillWidth: true
+            Layout.preferredHeight: appearance.implicitHeight + Theme.spaceMd * 2
+            radius: Theme.radiusMd
+            color: Theme.surface
+            shadowOffset: Theme.shadowSm
+
+            ColumnLayout {
+                id: appearance
+                anchors.fill: parent
+                anchors.margins: Theme.spaceMd
+                spacing: Theme.spaceSm
+
+                Text {
+                    text: "APPEARANCE"
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontMd
+                    font.weight: Theme.weightHeavy
+                    color: Theme.foreground
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theme.spaceSm
+
+                    Text {
+                        text: "COLOR PALETTE"
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontXs
+                        font.weight: Theme.weightHeavy
+                        color: Theme.foregroundDim
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    BrixSelect {
+                        Layout.preferredWidth: 180
+                        options: [
+                            { label: "NeoBrix original", value: "neobrix" },
+                            { label: "LifeBinder", value: "lifebinder" }
+                        ]
+                        value: Theme.family
+                        onPicked: value => Theme.setFamily(value)
+                    }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theme.spaceSm
+
+                    Text {
+                        text: "MODE"
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontXs
+                        font.weight: Theme.weightHeavy
+                        color: Theme.foregroundDim
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    BrixSelect {
+                        Layout.preferredWidth: 180
+                        options: [
+                            { label: "Light (Dawn)", value: "dawn" },
+                            { label: "Dark (Dusk)", value: "dusk" }
+                        ]
+                        value: Theme.mode
+                        onPicked: value => Theme.setMode(value)
+                    }
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: Theme.applying ? "Applying application colors…"
+                          : (Theme.applicationError || "Desktop and supported apps")
+                    elide: Text.ElideRight
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontXs
+                    color: Theme.foregroundDim
+                }
+            }
+        }
+
+        BrixCard {
+            Layout.fillWidth: true
             Layout.preferredHeight: 142
             radius: Theme.radiusMd
             color: Theme.surface

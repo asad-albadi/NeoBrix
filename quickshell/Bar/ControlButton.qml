@@ -14,7 +14,7 @@ Item {
 
     // The colour of the island this sits on, so the glyph can be drawn against
     // it rather than against the bar.
-    property color accent: Theme.pink
+    property color accent: Theme.controlAccent
 
     implicitWidth: 22
     implicitHeight: 22
@@ -26,8 +26,8 @@ Item {
         font.pixelSize: Theme.fontLg
         // Theme.foreground is the page's ink: light in dusk, which put a white
         // glyph on a pink island and left it barely legible. textOn picks the
-        // ink for the surface it is actually on — both pink and primary are
-        // light in both palettes, so this is black either way, without a colour
+        // ink for the surface it is actually on — the control accents are
+        // light in every palette, so this is black either way, without a colour
         // being written down here.
         color: Theme.textOn(root.accent)
         opacity: mouse.containsMouse ? 0.65 : 1

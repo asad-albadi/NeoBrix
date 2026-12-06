@@ -41,7 +41,8 @@ if [[ -z "$MODE" ]]; then
     [[ "$MODE" == "dawn" || "$MODE" == "dusk" ]] || MODE=dawn
 fi
 [[ "$MODE" == "dawn" || "$MODE" == "dusk" ]] || { echo "usage: neobrix-generate-greeter [dawn|dusk] [outdir]" >&2; exit 2; }
-neobrix_palette "$MODE"
+FAMILY="$(neobrix_palette_family "$REAL_HOME")"
+neobrix_palette "$MODE" "$FAMILY"
 
 OUT="${2:-/etc/greetd}"
 # The greeter runs as the `greeter` user, which cannot read $HOME — the wallpaper
@@ -50,7 +51,7 @@ WALLDIR="/usr/share/backgrounds/neobrix"
 WALL="$WALLDIR/neobrix-$MODE.png"
 
 install_bg() {
-    local src="${XDG_DATA_HOME:-$REAL_HOME/.local/share}/neobrix/wallpapers/neobrix-$MODE.png"
+    local src="${XDG_DATA_HOME:-$REAL_HOME/.local/share}/neobrix/wallpapers/$FAMILY-$MODE.png"
     [[ -f "$src" ]] || { echo "  no wallpaper at $src — run neobrix-generate-wallpapers first" >&2; return 0; }
     if [[ -w "$(dirname "$WALLDIR")" || $EUID -eq 0 ]]; then
         install -Dm644 "$src" "$WALL"

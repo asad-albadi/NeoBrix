@@ -37,7 +37,8 @@ class DawnThemeContrastTest(unittest.TestCase):
         self.config = Path(self.temp.name) / "config"
         self.home.mkdir()
         self.config.mkdir()
-        self.env = os.environ | {"HOME": str(self.home), "XDG_CONFIG_HOME": str(self.config)}
+        self.env = os.environ | {"HOME": str(self.home), "XDG_CONFIG_HOME": str(self.config),
+                                 "XDG_STATE_HOME": str(self.home / "state")}
 
         # Both generators intentionally skip absent applications. These empty
         # directories model installed applications without touching the user’s

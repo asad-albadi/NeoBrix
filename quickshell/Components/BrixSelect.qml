@@ -8,6 +8,7 @@
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls as Controls
 import qs.Theme
 
 Item {
@@ -88,23 +89,30 @@ Item {
         }
     }
 
-    // The open list.
-    BrixCard {
+    // A window overlay keeps rows clickable outside a containing card's bounds.
+    // It still occupies no space in the surrounding layout.
+    Controls.Popup {
         id: menu
+        parent: root
         x: 0
         y: closed.height + Theme.spaceXs
         width: root.width
-        visible: root.open && root.options.length > 0
+        visible: root.open && root.visible && root.options.length > 0
         height: Math.min(root.maxListHeight, list.contentHeight + 4)
-        z: 1
-        radius: Theme.radiusXs
-        color: Theme.surfaceDeep
-        shadowOffset: 0
+        padding: 2
+        z: 1000
+        focus: true
+        closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutside
+        onClosed: root.open = false
 
-        ListView {
+        background: BrixCard {
+            radius: Theme.radiusXs
+            color: Theme.surfaceDeep
+            shadowOffset: 0
+        }
+
+        contentItem: ListView {
             id: list
-            anchors.fill: parent
-            anchors.margins: 2
             clip: true
             model: root.options
             boundsBehavior: Flickable.StopAtBounds

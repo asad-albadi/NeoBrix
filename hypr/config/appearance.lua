@@ -1,7 +1,7 @@
 -- Look and feel — neo-brutalist.
 --
 -- The defining choices:
---   · thick borders (3px), near-black on inactive windows, peach on the active
+--   · thick borders (3px), palette outline on inactive windows, primary accent on the active
 --   · hard offset shadows (sharp = true, no blur, no spread) so windows sit on
 --     the desktop like the cards in the shell
 --   · fully opaque windows and no background blur — brutalism is flat, and this
@@ -139,4 +139,10 @@ return function(ctx)
             direct_scanout = 0,
         },
     })
+
+    -- Restore the generated family/mode colors even before the shell starts.
+    -- Missing state on a fresh install keeps the original Dawn defaults above.
+    local state_dir = os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")
+    local colors = loadfile(state_dir .. "/neobrix/hypr-colors.lua")
+    if colors then colors() end
 end

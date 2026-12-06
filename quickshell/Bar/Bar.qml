@@ -168,7 +168,7 @@ PanelWindow {
             Layout.preferredHeight: Theme.barIslandHeight
             Layout.preferredWidth: Theme.barIslandHeight
             radius: Theme.radiusMd
-            color: Panels.isOpen("control") ? Theme.primary : Theme.pink
+            color: Panels.isOpen("control") ? Theme.controlActiveAccent : Theme.controlAccent
             shadowOffset: Theme.shadowMd
 
             ControlButton {

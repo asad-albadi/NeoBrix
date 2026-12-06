@@ -29,7 +29,8 @@ ctx.apps = {
 ctx.launch_prefix = helpers.has_exec("uwsm") and "uwsm app -- " or ""
 
 -- ── palette ─────────────────────────────────────────────────────────────────
--- The Neobrix "dawn" accents, kept in sync with quickshell/Theme/Theme.qml.
+-- First-run Dawn defaults. appearance.lua restores generated family/mode colors;
+-- neobrix-theme also applies those colors live without reloading this config.
 ctx.palette = {
     peach     = "rgba(f6a97eff)",
     pistachio = "rgba(afdca0ff)",

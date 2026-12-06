@@ -92,7 +92,7 @@ Item {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontXs
                 font.weight: Theme.weightBold
-                color: Theme.error
+                color: Theme.errorText
             }
 
             BrixButton {

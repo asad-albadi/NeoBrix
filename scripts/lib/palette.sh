@@ -2,7 +2,8 @@
 #  The Neobrix palettes, in one place.
 #
 #      source .../lib/palette.sh
-#      neobrix_palette dawn      # or dusk
+#      neobrix_palette dawn      # or dusk; uses the selected colour family
+#      neobrix_palette dawn lifebinder
 #
 #  Sourced by neobrix-theme (which renders these into the terminals, GTK, Qt, KDE
 #  and hyprlock) and by neobrix-generate-identity (which draws the README
@@ -14,9 +15,29 @@
 #  Theme.qml exactly so a diff is obvious.
 # ─────────────────────────────────────────────────────────────────────────────
 
+# The shared preference also makes standalone generators follow the desktop.
+# A process applying a palette exports its family so every child sees the same
+# selection, even if the user makes another selection while it is running.
+neobrix_palette_family() {
+    local family="${NEOBRIX_PALETTE_FAMILY:-}"
+    local state="${XDG_STATE_HOME:-${1:-$HOME}/.local/state}/neobrix/theme-family"
+    if [[ -z "$family" && -r "$state" ]]; then
+        IFS= read -r family < "$state" || true
+    fi
+    case "$family" in
+        neobrix|lifebinder) printf '%s\n' "$family" ;;
+        *) printf 'neobrix\n' ;;
+    esac
+}
+
 neobrix_palette() {
-    case "${1:-dawn}" in
-    dawn)
+    local family="${2:-$(neobrix_palette_family)}"
+    case "$family" in
+        neobrix|lifebinder) ;;
+        *) printf 'neobrix_palette: unknown family: %s\n' "$family" >&2; return 2 ;;
+    esac
+    case "$family:${1:-dawn}" in
+    neobrix:dawn)
         # Core roles — these mirror Theme.qml's `dawn` block.
         DESKTOP=ecdfd1      # background: the desktop, behind everything
         BG=fcf6ee           # surface: card interior, the lightest tone
@@ -52,7 +73,7 @@ neobrix_palette() {
         GTK_SCHEME=prefer-light; GTK_THEME=adw-gtk3; ICONS=Papirus-Light
         KDE_SCHEME=NeobrixDawn
         ;;
-    dusk)
+    neobrix:dusk)
         DESKTOP=14100e
         BG=2e241c
         SURFACE_ALT=191310
@@ -78,6 +99,67 @@ neobrix_palette() {
         INK_PRIMARY=f0a377; INK_SECONDARY=9fd08f; INK_TERTIARY=b9a2ec
         INK_PINK=ee9bb0; INK_SUCCESS=84c471; INK_WARNING=e0be58
         INK_ERROR=e06d61; INK_INFO=93b8de
+
+        GTK_SCHEME=prefer-dark; GTK_THEME=adw-gtk3-dark; ICONS=Papirus-Dark
+        KDE_SCHEME=NeobrixDusk
+        ;;
+    lifebinder:dawn)
+        DESKTOP=f5eee3
+        BG=fff8ef
+        SURFACE_ALT=eae2d6
+        BG_ALT=eae2d6
+        BG_DEEP=eae2d6
+        FG=191919
+        FG_DIM=5e584f
+        OUTLINE=242424
+        PRIMARY=cde8b5
+        SECONDARY=b8dfea
+        TERTIARY=d5c2ef
+        PINK=f5b6c8
+        SUCCESS=cde8b5
+        WARNING=ffe29a
+        ERROR=f5b6c8
+        INFO=b8dfea
+        ON_ACCENT=191919
+
+        # Foreground inks retain the accent hues at readable text contrast.
+        N_BLACK=242424; N_RED=8b2940; N_GREEN=386e35; N_YELLOW=815b12
+        N_BLUE=32618d; N_MAGENTA=7040a4; N_CYAN=246c64; N_WHITE=5e584f
+        B_BLACK=5e584f; B_RED=9e3e59; B_GREEN=26713b; B_YELLOW=7d5510
+        B_BLUE=376793; B_MAGENTA=7d4aae; B_CYAN=216d67; B_WHITE=66594d
+        INK_PRIMARY=386e35; INK_SECONDARY=32618d; INK_TERTIARY=7040a4
+        INK_PINK=8b2940; INK_SUCCESS=386e35; INK_WARNING=815b12
+        INK_ERROR=8b2940; INK_INFO=32618d
+
+        GTK_SCHEME=prefer-light; GTK_THEME=adw-gtk3; ICONS=Papirus-Light
+        KDE_SCHEME=NeobrixDawn
+        ;;
+    lifebinder:dusk)
+        DESKTOP=14111b
+        BG=1d1925
+        SURFACE_ALT=2b2634
+        BG_ALT=2b2634
+        BG_DEEP=2b2634
+        FG=f5eee3
+        FG_DIM=aaa4b3
+        OUTLINE=3b3444
+        PRIMARY=cde8b5
+        SECONDARY=b8dfea
+        TERTIARY=d5c2ef
+        PINK=f5b6c8
+        SUCCESS=cde8b5
+        WARNING=ffe29a
+        ERROR=f5b6c8
+        INFO=b8dfea
+        ON_ACCENT=191919
+
+        N_BLACK=14111b; N_RED=f5b6c8; N_GREEN=cde8b5; N_YELLOW=ffe29a
+        N_BLUE=b8dfea; N_MAGENTA=d5c2ef; N_CYAN=9ed9cf; N_WHITE=f5eee3
+        B_BLACK=aaa4b3; B_RED=ffced9; B_GREEN=daefc8; B_YELLOW=ffebbc
+        B_BLUE=cbe8ef; B_MAGENTA=e5d6fa; B_CYAN=bbefe5; B_WHITE=fff8ef
+        INK_PRIMARY=cde8b5; INK_SECONDARY=b8dfea; INK_TERTIARY=d5c2ef
+        INK_PINK=f5b6c8; INK_SUCCESS=cde8b5; INK_WARNING=ffe29a
+        INK_ERROR=f5b6c8; INK_INFO=b8dfea
 
         GTK_SCHEME=prefer-dark; GTK_THEME=adw-gtk3-dark; ICONS=Papirus-Dark
         KDE_SCHEME=NeobrixDusk

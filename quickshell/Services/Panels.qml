@@ -81,12 +81,12 @@ Singleton {
 
         function toggle(): void { Theme.toggleMode(); }
         function set(mode: string): void {
-            if (mode === "dawn" || mode === "dusk") {
-                Theme.mode = mode;
-                Theme.persist();
-            }
+            Theme.setMode(mode);
         }
         function get(): string { return Theme.mode; }
+        function setFamily(family: string): void { Theme.setFamily(family); }
+        function family(): string { return Theme.family; }
+        function applying(): bool { return Theme.applying; }
     }
 
     // ── Hyprland global shortcuts ───────────────────────────────────────────

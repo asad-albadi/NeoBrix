@@ -5,6 +5,7 @@
 #      neobrix-theme dawn      light mode
 #      neobrix-theme dusk      dark mode
 #      neobrix-theme current   re-apply whatever the shell currently has
+#      neobrix-theme dawn lifebinder   apply a specific colour family
 #
 #  The Quickshell shell themes itself from Theme.qml; this script themes
 #  everything else — terminals, GTK, Qt and KDE — from the same palette, and
@@ -22,20 +23,43 @@ CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/neobrix"
 mkdir -p "$STATE_DIR"
 
+# Serialize writes from CLI callers as well as the shell. Closing the lock FD
+# in the child prevents a launched application from retaining the lock.
+if [[ "${1:-}" != "--under-lock" ]]; then
+    exec flock --close --exclusive "$STATE_DIR/theme.lock" "$(readlink -f "$0")" --under-lock "$@"
+fi
+shift
+
 MODE="${1:-current}"
 
 if [[ "$MODE" == "current" ]]; then
     MODE=$(qs -c neobrix ipc call theme get 2>/dev/null || true)
     [[ "$MODE" == "dawn" || "$MODE" == "dusk" ]] || MODE=dawn
 fi
-[[ "$MODE" == "dawn" || "$MODE" == "dusk" ]] || { echo "usage: neobrix-theme [dawn|dusk|current]" >&2; exit 2; }
+[[ "$MODE" == "dawn" || "$MODE" == "dusk" ]] || { echo "usage: neobrix-theme [dawn|dusk|current] [neobrix|lifebinder]" >&2; exit 2; }
 
 # ── palettes ────────────────────────────────────────────────────────────────
 # Defined once in lib/palette.sh and shared with neobrix-generate-identity, so
 # the README swatches cannot drift from what the desktop actually uses.
 # shellcheck source=lib/palette.sh
 source "$(dirname "$(readlink -f "$0")")/lib/palette.sh"
-neobrix_palette "$MODE"
+FAMILY="${2:-$(neobrix_palette_family)}"
+neobrix_palette "$MODE" "$FAMILY"
+export NEOBRIX_PALETTE_FAMILY="$FAMILY"
+# Shell-driven jobs already have a saved preference. Only CLI callers persist
+# here, so an older application job cannot overwrite a newer UI selection.
+if [[ "${NEOBRIX_PALETTE_PERSIST:-1}" != "0" ]]; then
+    family_tmp=$(mktemp "$STATE_DIR/.theme-family.XXXXXX")
+    printf '%s\n' "$FAMILY" > "$family_tmp"
+    mv -f "$family_tmp" "$STATE_DIR/theme-family"
+fi
+
+# Older deployments already have the original wallpaper set. Add the matching
+# LifeBinder set lazily; the shell follows paired built-ins after this job ends.
+WALLS="${NEOBRIX_WALLPAPERS:-${XDG_DATA_HOME:-$HOME/.local/share}/neobrix/wallpapers}"
+if [[ "$FAMILY" == "lifebinder" && ! -f "$WALLS/lifebinder-$MODE.png" ]]; then
+    "$(dirname "$(readlink -f "$0")")/neobrix-generate-wallpapers" "$WALLS" 2560x1440 lifebinder >/dev/null
+fi
 
 # 'rr,gg,bb' for the Qt/KDE INI formats.
 rgb() { printf '%d,%d,%d' "0x${1:0:2}" "0x${1:2:2}" "0x${1:4:2}"; }
@@ -43,6 +67,9 @@ rgb() { printf '%d,%d,%d' "0x${1:0:2}" "0x${1:2:2}" "0x${1:4:2}"; }
 argb() { printf '#ff%s' "$1"; }
 
 write() { install -Dm644 /dev/stdin "$1"; }
+
+# Compositor borders, groups and shadows follow the same family and mode.
+"$(dirname "$(readlink -f "$0")")/neobrix-generate-hypr-theme" "$MODE"
 
 # ── terminals ───────────────────────────────────────────────────────────────
 # Both main configs import/include these, and both reload without restarting.
@@ -671,4 +698,4 @@ pkill -SIGUSR1 -x kitty 2>/dev/null || true
 # hyprlock reads its config when it launches, so it needs no signal.
 
 printf '%s\n' "$MODE" > "$STATE_DIR/theme"
-printf 'applied %s to terminals, GTK, Qt, KDE, hyprlock, the editor, Zen and Obsidian\n' "$MODE"
+printf 'applied %s %s to terminals, GTK, Qt, KDE, hyprlock, the editor, Zen and Obsidian\n' "$FAMILY" "$MODE"

@@ -147,7 +147,7 @@ BrixPopup {
                 wrapMode: Text.WordWrap
                 font.family: Theme.fontFamily
                 font.pixelSize: 8
-                color: Theme.warning
+                color: Theme.warningText
             }
 
             Item { Layout.fillHeight: true }

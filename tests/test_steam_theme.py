@@ -17,6 +17,7 @@ class SteamThemeTest(unittest.TestCase):
         self.home = Path(self.temp.name)
         self.steam = self.home / "Steam with spaces"
         self.env = os.environ | {"HOME": str(self.home),
+                                 "XDG_STATE_HOME": str(self.home / "state"),
                                  "XDG_DATA_HOME": str(self.home / "data"),
                                  "NEOBRIX_STEAM_DIR": str(self.steam)}
 

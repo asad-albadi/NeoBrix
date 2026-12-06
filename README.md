@@ -32,7 +32,8 @@ curl -fsSL https://raw.githubusercontent.com/asad-albadi/NeoBrix/main/install/bo
   clipboard, session controls, notifications, media and level OSDs
 - Unified control center for system resources, connectivity, displays and local
   Codex, Claude Code, Cursor and Antigravity CLI account usage
-- Two live palettes — `dawn` and `dusk` — with generated wallpapers and themes
+- NeoBrix and LifeBinder color families, each with `dawn` (light) and `dusk`
+  (dark), with matching wallpapers and application themes
 - Hyprland workflow with scratchpad, optional per-monitor workspaces,
   window/workspace controls, lock, idle and suspend integration
 - Live keyboard-layout indicator in the top-right bar; click it to select a layout
@@ -158,8 +159,11 @@ The design language is deliberate:
 * interactive states you can see from across the room
 * chunky controls, sized to be hit rather than aimed at
 
-Two palettes ship: **Neobrix Light** (`dawn`) and **Neobrix Dark** (`dusk`).
-Neither is a naive inversion of the other — see [Theming](https://github.com/asad-albadi/NeoBrix/wiki/Reference#theme-architecture).
+Choose **NeoBrix original** or **LifeBinder** in **Control Center → Other
+settings → Appearance**, then select **Light (Dawn)** or **Dark (Dusk)**.
+The family changes colors across the desktop and supported applications; shapes,
+fonts, spacing and behavior stay the same. NeoBrix original remains the default.
+See [Theming](https://github.com/asad-albadi/NeoBrix/wiki/Reference#theme-architecture).
 
 ### Built with AI assistance
 
@@ -191,7 +195,7 @@ install those two from the AUR yourself. See [Dependencies](https://github.com/a
 
 ## Screenshots
 
-Every view below is shown in both palettes. Network and account identifiers in
+Every view below shows the original NeoBrix Dawn and Dusk colors. Network and account identifiers in
 the public captures are intentionally obscured.
 
 | Dawn | Dusk |
