@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Refresh the same custom theme so ZapFast can keep it selected across modes.
+set -euo pipefail
+
+MODE="${1:-dawn}"
+case "$MODE" in
+    dawn|dusk) ;;
+    *) echo 'usage: neobrix-generate-zapfast [dawn|dusk]' >&2; exit 2 ;;
+esac
+
+profiles=()
+for profile in "${XDG_CONFIG_HOME:-$HOME/.config}/zapfast" \
+               "$HOME/.var/app/rocks.zapfast.ZapFast/config/zapfast"; do
+    [[ ! -d "$profile" ]] || profiles+=("$profile")
+done
+(("${#profiles[@]}" > 0)) || exit 0
+
+HERE="$(dirname "$(readlink -f "$0")")"
+source "$HERE/lib/palette.sh"
+neobrix_palette "$MODE"
+export MODE DESKTOP BG SURFACE_ALT FG FG_DIM OUTLINE PRIMARY ON_ACCENT
+export INK_ERROR INK_WARNING INK_INFO
+
+python3 - "${profiles[@]}" <<'PY'
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+
+def palette(role):
+    return "#" + os.environ[role]
+
+
+def mix(first, second, amount):
+    channels = []
+    for start in (1, 3, 5):
+        left = int(first[start:start + 2], 16)
+        right = int(second[start:start + 2], 16)
+        channels.append(f"{round(left + (right - left) * amount):02x}")
+    return "#" + "".join(channels)
+
+
+dark = os.environ["MODE"] == "dusk"
+surface = palette("BG")
+panel = palette("SURFACE_ALT")
+text = palette("FG")
+accent = palette("PRIMARY")
+muted = palette("FG_DIM")
+if dark:
+    # Keep metadata legible on tinted selection rows and outgoing bubbles.
+    muted = mix(muted, text, 0.36)
+
+theme = {
+    "base": "dark" if dark else "light",
+    "colors": {
+        "window": surface,
+        "panel": panel,
+        "surface": surface,
+        "surface_hover": mix(surface, text, 0.08),
+        "surface_active": mix(surface, accent, 0.20),
+        "outline": palette("OUTLINE"),
+        "text": text,
+        "secondary": muted,
+        "dim": muted,
+        "accent": accent,
+        "accent_hover": mix(accent, text, 0.12),
+        "on_accent": palette("ON_ACCENT"),
+        "danger": palette("INK_ERROR"),
+        "warning": palette("INK_WARNING"),
+        "overlay": panel,
+        "shadow": "#00000050",
+        "chat": palette("DESKTOP"),
+        "bubble_in": surface,
+        "bubble_out": mix(surface, accent, 0.18),
+        "link": palette("INK_INFO"),
+        "read": palette("INK_INFO"),
+    },
+}
+content = (json.dumps(theme, indent=2) + "\n").encode()
+for profile in map(Path, sys.argv[1:]):
+    directory = profile / "themes"
+    directory.mkdir(exist_ok=True)
+    destination = directory / "NeoBrix.json"
+    if destination.is_file() and destination.read_bytes() == content:
+        continue
+    # A directory watcher can see the replacement immediately, so publish
+    # the complete JSON in one step and leave identical palettes alone.
+    with tempfile.NamedTemporaryFile(dir=directory, prefix=".neobrix-", delete=False) as file:
+        temporary = Path(file.name)
+        file.write(content)
+    try:
+        temporary.replace(destination)
+    finally:
+        temporary.unlink(missing_ok=True)
+PY

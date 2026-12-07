@@ -45,7 +45,12 @@ curl -fsSL https://raw.githubusercontent.com/asad-albadi/NeoBrix/main/install/bo
 **Themed applications:** Quickshell, Hyprland, hyprlock, ReGreet, GTK 3/4,
 Qt 5/6, KDE apps, Kitty, Alacritty, Fish, Fastfetch, btop, Zen Browser,
 Dark Reader, Cursor, VS Code, Zed, Obsidian, Herdr TUI, Herdr desktop,
-ChatGPT desktop and Steam.
+ChatGPT desktop, ZapFast and Steam.
+
+For **ZapFast**, open the app once, run `neobrix-theme current`, then
+choose **NeoBrix** under **Settings → Appearance → Theme**. The selected palette
+then follows Dawn, Dusk and the desktop's colour family live. See the
+[ZapFast setup notes](https://github.com/asad-albadi/NeoBrix/wiki/Reference#zapfast).
 
 **Steam:** an optional [NeoBrix Millennium theme](theming/steam/README.md)
 follows the dawn/dusk palette. Millennium must be installed separately.
