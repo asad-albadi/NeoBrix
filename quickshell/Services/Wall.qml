@@ -29,7 +29,7 @@ Singleton {
     readonly property string wallpaperDir: (Quickshell.env("NEOBRIX_WALLPAPERS")
                                             || (Quickshell.env("XDG_DATA_HOME")
                                                 || Quickshell.env("HOME") + "/.local/share")
-                                               + "/neobrix/wallpapers")
+                                               + "/neobrix/wallpapers").replace(/\/+$/, "") || "/"
 
     // Absolute path of the current wallpaper, or "" when none is set.
     property string current: ""
@@ -53,23 +53,26 @@ Singleton {
         setWallpaper(available[(i - 1 + available.length) % available.length]);
     }
 
-    // Wallpapers are shipped in dawn/dusk pairs that share a stem:
-    //   neobrix-dawn.png        / neobrix-dusk.png
-    //   neobrix-blocks-dawn.png / neobrix-blocks-dusk.png
-    // Returns the paired file for `mode`, or "" if `path` is not part of a pair.
+    // Built-in names are reserved in the wallpaper directory. A custom
+    // dawn/dusk pair keeps its own stem when the palette family changes.
+    function builtinParts(path) {
+        const prefix = wallpaperDir === "/" ? wallpaperDir : wallpaperDir + "/";
+        if (!path.startsWith(prefix)) return null;
+        return /^(neobrix|lifebinder)(-blocks|-wadi|-courtyard|-switchyard|-paper-stack)?-(dawn|dusk)\.png$/
+            .exec(path.slice(prefix.length));
+    }
+
     function pairedWith(path, mode) {
-        const m = /^(.*)-(dawn|dusk)\.(png|jpg|jpeg|webp)$/.exec(path);
-        if (!m) return "";
-        const builtin = /^(.*\/)(neobrix|lifebinder)(-blocks)?$/.exec(m[1]);
-        const stem = builtin ? builtin[1] + Theme.family + (builtin[3] || "") : m[1];
-        const want = stem + "-" + mode + "." + m[3];
+        const builtin = builtinParts(path);
+        const custom = /^(.*)-(dawn|dusk)\.(png|jpg|jpeg|webp)$/.exec(path);
+        if (!builtin && !custom) return "";
+        const directory = path.slice(0, path.lastIndexOf("/") + 1);
+        const want = builtin ? directory + Theme.family + (builtin[2] || "") + "-" + mode + ".png"
+                             : custom[1] + "-" + mode + "." + custom[3];
         return available.indexOf(want) !== -1 ? want : "";
     }
 
-    function isBuiltin(path) {
-        return path.startsWith(wallpaperDir + "/")
-            && /\/(neobrix|lifebinder)(-blocks)?-(dawn|dusk)\.png$/.test(path);
-    }
+    function isBuiltin(path) { return builtinParts(path) !== null; }
 
     readonly property bool onPairedWallpaper:
         isBuiltin(current) || pairedWith(current, Theme.dark ? "dawn" : "dusk") !== ""
@@ -141,7 +144,7 @@ Singleton {
             onStreamFinished: {
                 const list = text.split("\n").filter(path => {
                     if (path.trim() === "") return false;
-                    const builtin = /\/(neobrix|lifebinder)(-blocks)?-(dawn|dusk)\.png$/.exec(path);
+                    const builtin = root.builtinParts(path);
                     return !builtin || builtin[1] === Theme.family;
                 });
                 root.available = list;

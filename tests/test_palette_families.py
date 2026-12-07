@@ -146,7 +146,13 @@ print(actual.group.groupbar.text_color_inactive)
         env = self.env | {"XDG_DATA_HOME": str(self.home / "data")}
         subprocess.run([str(REPO / "scripts/neobrix-generate-wallpapers"), str(wallpapers), "160x90"],
                        env=env, check=True, capture_output=True, text=True, timeout=30)
-        self.assertEqual(len(list(wallpapers.glob("*.png"))), 8)
+        variants = ("", "-blocks", "-wadi", "-courtyard", "-switchyard", "-paper-stack")
+        expected = {
+            family: {f"{family}{variant}-{mode}.png" for variant in variants for mode in ("dawn", "dusk")}
+            for family in ("neobrix", "lifebinder")
+        }
+        self.assertEqual({path.name for path in wallpapers.glob("*.png")},
+                         expected["neobrix"] | expected["lifebinder"])
         custom = wallpapers / "My photo.png"
         custom.write_bytes(b"custom image")
         for family in ("neobrix", "lifebinder"):
@@ -154,11 +160,19 @@ print(actual.group.groupbar.text_color_inactive)
                                     env=env | {"NEOBRIX_PALETTE_FAMILY": family},
                                     check=True, capture_output=True, text=True, timeout=10)
             names = [Path(path).name for path in result.stdout.splitlines()]
-            self.assertEqual(len(names), 5)
-            self.assertIn("My photo.png", names)
-            self.assertIn(family + "-dawn.png", names)
-            other = "lifebinder" if family == "neobrix" else "neobrix"
-            self.assertNotIn(other + "-dawn.png", names)
+            self.assertEqual(set(names), expected[family] | {custom.name})
+
+        existing = wallpapers / "neobrix-dawn.png"
+        existing.write_bytes(b"existing wallpaper")
+        missing = wallpapers / "lifebinder-paper-stack-dusk.png"
+        missing.unlink()
+        subprocess.run([str(REPO / "scripts/neobrix-generate-wallpapers"), str(wallpapers),
+                        "160x90", "all", "--missing"],
+                       env=env, check=True, capture_output=True, text=True, timeout=30)
+        self.assertEqual(existing.read_bytes(), b"existing wallpaper")
+        self.assertEqual(custom.read_bytes(), b"custom image")
+        self.assertTrue(missing.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+
 
 
 @unittest.skipUnless(shutil.which("qs"), "Quickshell is required")
@@ -372,11 +386,15 @@ ShellRoot {
         for name in ("custom-dusk", "paired-dawn", "paired-dusk", "neobrix-dawn",
                      "neobrix-dusk", "lifebinder-dawn", "lifebinder-dusk"):
             (wallpapers / (name + ".png")).touch()
+        for family in ("neobrix", "lifebinder"):
+            for variant in ("wadi", "courtyard", "switchyard", "paper-stack"):
+                for mode in ("dawn", "dusk"):
+                    (wallpapers / f"{family}-{variant}-{mode}.png").touch()
         (self.state / "wallpaper").write_text(str(wallpapers / "custom-dusk.png") + "\n")
         helper = self.root / "bin/neobrix-wallpaper"
         helper.write_text("#!/bin/sh\nexit 0\n")
         helper.chmod(0o700)
-        self.env["NEOBRIX_WALLPAPERS"] = str(wallpapers)
+        self.env["NEOBRIX_WALLPAPERS"] = str(wallpapers) + "/"
         (self.root / "shell.qml").write_text('''import QtQuick
 import Quickshell
 import "Theme"
@@ -385,7 +403,9 @@ ShellRoot {
     readonly property string wallpaper: Wall.current
     property int phase: 0
     property int ticks: 0
-    function path(name) { return Quickshell.env("NEOBRIX_WALLPAPERS") + "/" + name + ".png"; }
+    property int variantIndex: 0
+    readonly property var variants: ["wadi", "courtyard", "switchyard", "paper-stack"]
+    function path(name) { return Wall.wallpaperDir + "/" + name + ".png"; }
     function fail(message) { console.log("PALETTE_TEST_FAIL " + message); Qt.quit(); }
     Timer {
         interval: 20; running: true; repeat: true
@@ -413,6 +433,26 @@ ShellRoot {
                 Wall.setWallpaper(path("neobrix-dawn"));
                 phase = 5;
             } else if (phase === 5 && Wall.current === path("lifebinder-dawn")) {
+                for (const variant of variants) {
+                    if (Wall.available.includes(path("neobrix-" + variant + "-dawn")))
+                        return fail("other palette listed: " + variant);
+                    if (!Wall.available.includes(path("lifebinder-" + variant + "-dawn")))
+                        return fail("missing new design: " + variant);
+                }
+                phase = 6;
+            } else if (phase === 6) {
+                Wall.setWallpaper(path("lifebinder-" + variants[variantIndex] + "-dawn"));
+                Theme.setMode("dusk");
+                phase = 7;
+            } else if (phase === 7 && Wall.current === path("lifebinder-" + variants[variantIndex] + "-dusk")) {
+                Theme.setFamily("neobrix");
+                phase = 8;
+            } else if (phase === 8 && Wall.current === path("neobrix-" + variants[variantIndex] + "-dusk")) {
+                Theme.setFamily("lifebinder");
+                Theme.setMode("dawn");
+                phase = 9;
+            } else if (phase === 9 && Wall.current === path("lifebinder-" + variants[variantIndex] + "-dawn")) {
+                if (++variantIndex < variants.length) { phase = 6; return; }
                 console.log("PALETTE_TEST_PASS wallpapers");
                 Qt.quit();
             }

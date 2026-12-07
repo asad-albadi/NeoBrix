@@ -153,13 +153,15 @@ class DeployThemeTest(TemporaryHomeTest):
         for command in ("qs", "gsettings", "pkill", "herdr", "lspci", "systemctl"):
             self.stub(command)
         for command in ("hyprlock", "hypridle", "grim", "slurp", "wl-copy",
-                        "cliphist", "notify-send", "wpctl", "magick"):
+                        "cliphist", "notify-send", "wpctl"):
             self.stub(command)
+        self.stub("magick", '[[ "${!#}" != */.generate.*/*.png ]] || touch -- "${!#}"\n')
         self.stub("hyprctl", '[[ $1 == version ]] && echo "Hyprland 0.56.0"; exit 0\n')
         self.stub("fc-list", 'echo "JetBrainsMono Nerd Font"\n')
         walls = self.home / "data/neobrix/wallpapers"
         walls.mkdir(parents=True)
-        (walls / "neobrix-dawn.png").touch()
+        (walls / "neobrix-dawn.png").write_bytes(b"existing skyline")
+        (walls / "My Photo.png").write_bytes(b"personal photo")
         self.env["NEOBRIX_POWER_SUPPLY_DIR"] = str(self.home / "no-battery")
 
     def test_fresh_deploy_generates_terminal_and_lock_includes(self):
@@ -169,7 +171,10 @@ class DeployThemeTest(TemporaryHomeTest):
                          "hypr/hyprlock-palette.conf", "hypr/hyprlock-sysinfo.conf",
                          "hypr/hyprlock-battery.conf"):
             self.assertTrue((self.cfg / relative).is_file(), f"Missing initial theme: {relative}")
-
+        wallpapers = self.home / "data/neobrix/wallpapers"
+        self.assertTrue((wallpapers / "lifebinder-wadi-dusk.png").is_file())
+        self.assertEqual((wallpapers / "neobrix-dawn.png").read_bytes(), b"existing skyline")
+        self.assertEqual((wallpapers / "My Photo.png").read_bytes(), b"personal photo")
 
     def test_link_backup_is_private_before_copy_and_preserves_file_modes(self):
         self.prepare_deploy()

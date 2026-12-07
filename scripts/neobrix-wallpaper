@@ -32,7 +32,7 @@ list_walls() {
         \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) \
         | sort | while IFS= read -r path; do
             name=${path##*/}
-            if [[ "$name" =~ ^(neobrix|lifebinder)(-blocks)?-(dawn|dusk)\.png$ \
+            if [[ "$name" =~ ^(neobrix|lifebinder)(-blocks|-wadi|-courtyard|-switchyard|-paper-stack)?-(dawn|dusk)\.png$ \
                   && "${BASH_REMATCH[1]}" != "$family" ]]; then
                 continue
             fi

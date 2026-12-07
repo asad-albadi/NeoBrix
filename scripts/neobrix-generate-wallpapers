@@ -4,7 +4,7 @@
 # Everything here is drawn from scratch from the theme palette, so the set is
 # original artwork with no third-party licensing to carry around.
 #
-#   neobrix-generate-wallpapers [outdir] [WIDTHxHEIGHT] [all|neobrix|lifebinder]
+#   neobrix-generate-wallpapers [outdir] [WIDTHxHEIGHT] [all|neobrix|lifebinder] [--missing]
 
 set -euo pipefail
 
@@ -13,11 +13,17 @@ HERE="$(dirname "$(readlink -f "$0")")"
 # change reaches them too — the dusk set had cream outlines baked in until this.
 # shellcheck source=lib/palette.sh
 source "$HERE/lib/palette.sh"
+# shellcheck source=lib/wallpaper-art.sh
+source "$HERE/lib/wallpaper-art.sh"
 
 OUT="${1:-$HOME/.local/share/neobrix/wallpapers}"
 GEOM="${2:-2560x1440}"
-W="${GEOM%x*}"
-H="${GEOM#*x}"
+if [[ ! "$GEOM" =~ ^([1-9][0-9]*)x([1-9][0-9]*)$ ]]; then
+    printf 'invalid wallpaper dimensions: %s\n' "$GEOM" >&2
+    exit 2
+fi
+W="${BASH_REMATCH[1]}"
+H="${BASH_REMATCH[2]}"
 FAMILIES=(neobrix lifebinder)
 case "${3:-all}" in
     all) ;;
@@ -25,11 +31,16 @@ case "${3:-all}" in
     *) echo "unknown palette family: $3" >&2; exit 2 ;;
 esac
 
-mkdir -p "$OUT"
-command -v magick >/dev/null || { echo "ImageMagick (magick) is required" >&2; exit 1; }
+missing_only=0
+case "${4:-}" in
+    "") ;;
+    --missing) missing_only=1 ;;
+    *) echo "unknown wallpaper option: $4" >&2; exit 2 ;;
+esac
 
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$OUT"
+tmp=
+trap 'if [[ -n "$tmp" ]]; then rm -rf -- "$tmp"; fi' EXIT
 
 # ── the default pair: an architectural "skyline" of stacked, outlined slabs ───
 #
@@ -147,14 +158,35 @@ gen_blocks() {
 for family in "${FAMILIES[@]}"; do
     for mode in dawn dusk; do
         neobrix_palette "$mode" "$family"
-        gen_arch "$family-$mode" "#$BG_ALT" "#$OUTLINE" "#$BG" "#$BG_DEEP" \
-                 "#$PRIMARY" "#$SECONDARY" "#$TERTIARY" "#$INFO"
-        gen_blocks "$family-blocks-$mode" "#$BG_ALT" "#$OUTLINE" \
-                   "#$PRIMARY" "#$SECONDARY" "#$TERTIARY" "#$PINK" "#$INFO" "#$WARNING"
-        for name in "$family-$mode" "$family-blocks-$mode"; do
+        for design in "" blocks wadi courtyard switchyard paper-stack; do
+            name="$family${design:+-$design}-$mode"
+            target="$OUT/$name.png"
+            if (( missing_only )) && [[ -e "$target" || -L "$target" ]]; then continue; fi
+            if [[ -z "$tmp" ]]; then
+                command -v magick >/dev/null || { echo "ImageMagick (magick) is required" >&2; exit 1; }
+                tmp=$(mktemp -d "$OUT/.generate.XXXXXX")
+            fi
+            case "$design" in
+                "")
+                    gen_arch "$name" "#$BG_ALT" "#$OUTLINE" "#$BG" "#$BG_DEEP" \
+                             "#$PRIMARY" "#$SECONDARY" "#$TERTIARY" "#$INFO"
+                    ;;
+                blocks)
+                    gen_blocks "$name" "#$BG_ALT" "#$OUTLINE" \
+                               "#$PRIMARY" "#$SECONDARY" "#$TERTIARY" "#$PINK" "#$INFO" "#$WARNING"
+                    ;;
+                *)
+                    generate_wallpaper_art "$design" "$mode" > "$tmp/$name.svg"
+                    ;;
+            esac
             magick -background none "$tmp/$name.svg" -resize "${W}x${H}!" \
-                -quality 95 "$OUT/$name.png"
-            printf 'generated %s\n' "$OUT/$name.png"
+                -quality 95 "$tmp/$name.png"
+            if (( missing_only )); then
+                mv -nT -- "$tmp/$name.png" "$target"
+            else
+                mv -fT -- "$tmp/$name.png" "$target"
+            fi
+            printf 'generated %s\n' "$target"
         done
     done
 done

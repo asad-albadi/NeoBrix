@@ -34,6 +34,8 @@ curl -fsSL https://raw.githubusercontent.com/asad-albadi/NeoBrix/main/install/bo
   Codex, Claude Code, Cursor and Antigravity CLI account usage
 - NeoBrix and LifeBinder color families, each with `dawn` (light) and `dusk`
   (dark), with matching wallpapers and application themes
+- Six built-in wallpaper designs, from Skyline and Blocks to Wadi, Courtyard,
+  Switchyard and Paper Stack
 - Optional Compact and Lean spacing presets with the Classic Control Center arrangement
 - Hyprland workflow with scratchpad, optional per-monitor workspaces,
   window/workspace controls, lock, idle and suspend integration
@@ -181,6 +183,17 @@ All three use the same labeled tabs, Classic card positions and preferred
 groups and allow scrolling when the screen is too narrow for three columns.
 The preset applies live and is saved separately from the color family and
 Dawn/Dusk mode. See the [layout settings in the wiki](https://github.com/asad-albadi/NeoBrix/wiki/Reference#desktop-spacing-presets).
+
+### Wallpapers
+
+The four new designs are available on the wallpaper feature branch.
+
+Use **Control Center → System → Quick Actions → Wallpaper** to cycle through
+the built-in designs and your own images. Wadi, Courtyard, Switchyard and Paper
+Stack each have Dawn and Dusk variants for NeoBrix original and LifeBinder.
+The selected built-in design follows palette and mode changes. The installer
+adds missing built-ins and preserves existing images. See the
+[wallpaper guide](https://github.com/asad-albadi/NeoBrix/wiki/Reference#wallpapers).
 
 ### Built with AI assistance
 

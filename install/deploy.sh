@@ -467,12 +467,8 @@ esac
 
 # ── wallpapers ───────────────────────────────────────────────────────────────
 WALLS="$DATA/neobrix/wallpapers"
-if [[ -z "$(find "$WALLS" -maxdepth 1 -name '*.png' 2>/dev/null)" ]]; then
-    info "generating wallpapers into $WALLS"
-    run "$REPO/scripts/neobrix-generate-wallpapers" "$WALLS"
-else
-    step "wallpapers already present in $WALLS"
-fi
+info "adding missing built-in wallpapers to $WALLS"
+run "$REPO/scripts/neobrix-generate-wallpapers" "$WALLS" 2560x1440 all --missing
 
 # ── systemd units ────────────────────────────────────────────────────────────
 if (( ENABLE )); then
