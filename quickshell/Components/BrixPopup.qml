@@ -67,7 +67,7 @@ PanelWindow {
     Connections {
         target: Panels
         function onOpeningOn(name, screen) {
-            if (name === root.panel) root.requestedScreen = Theme.compact ? screen : null;
+            if (name === root.panel) root.requestedScreen = screen;
         }
     }
     Binding {

@@ -28,7 +28,7 @@ Singleton {
     // positions are not fixed and a hardcoded offset would drift the moment a
     // machine has no battery or no bluetooth.
     property real popoverAnchorX: 0
-    // Only bar-originated Compact/Lean actions choose a particular output.
+    // The output explicitly chosen by the action opening the panel.
     property var originScreen: null
     property var overflowOwner: null
     onCurrentChanged: if (current !== "barOverflow") overflowOwner = null
@@ -135,7 +135,11 @@ Singleton {
         appid: "neobrix"
         name: "control"
         description: "Toggle the Neobrix control center"
-        onPressed: root.toggleControl("system")
+        onPressed: {
+            const monitorName = Hyprland.focusedMonitor?.name;
+            const screen = Array.from(Quickshell.screens).find(output => output.name === monitorName);
+            root.toggleControl("system", screen);
+        }
     }
     GlobalShortcut {
         appid: "neobrix"

@@ -292,6 +292,14 @@ ShellRoot {
                 check(net.open && net.screen === normal, "Shortcut reused the old origin");
                 Panels.close();
                 wait(Theme.durNormal + 30);
+                if (Theme.layout === "compact") {
+                    Theme.setLayout("classic");
+                    Panels.open("network", bar.screen);
+                    wait(30);
+                    check(net.open && net.screen === bar.screen, "Classic ignored the explicitly requested monitor");
+                    Panels.close();
+                    wait(Theme.durNormal + 30);
+                }
             }
             function checkCalendar() {
                 Panels.open("calendar", bar.screen);
