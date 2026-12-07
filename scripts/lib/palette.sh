@@ -5,10 +5,9 @@
 #      neobrix_palette dawn      # or dusk; uses the selected colour family
 #      neobrix_palette dawn lifebinder
 #
-#  Sourced by neobrix-theme (which renders these into the terminals, GTK, Qt, KDE
-#  and hyprlock) and by neobrix-generate-identity (which draws the README
-#  swatches). Without this file the palette existed in three places and the
-#  documentation drifted from the shell the first time a colour changed.
+#  Sourced by neobrix-theme, which renders these colors into terminals, GTK,
+#  Qt, KDE and hyprlock. README swatches use Theme.qml directly to show the shell
+#  roles, including where app text inks intentionally differ.
 #
 #  quickshell/Theme/Theme.qml remains the reference for the shell itself — QML
 #  cannot read shell variables. Keep the two in sync; the role names below match

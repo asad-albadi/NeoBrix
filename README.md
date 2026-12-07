@@ -5,15 +5,15 @@
 ---
 
 <p align="center">
-  <img src="docs/identity/shapes-dawn.png" alt="The Neobrix component vocabulary in the dawn palette: card, button, chip, toggle, slider, progress meter, each with a chunky outline and a hard offset shadow">
+  <img src="docs/identity/shapes-dawn.png" alt="Dawn components in NeoBrix original and LifeBinder, including cards, buttons, chips, toggles, sliders and progress meters">
 </p>
 
 <p align="center">
-  <img src="docs/identity/shapes-dusk.png" alt="The same component vocabulary in the dusk palette">
+  <img src="docs/identity/shapes-dusk.png" alt="Dusk components in NeoBrix original and LifeBinder">
 </p>
 
 <p align="center">
-  <img src="docs/identity/palette.png" alt="The Neobrix palettes: dawn and dusk, fifteen roles each, with hex values">
+  <img src="docs/identity/palette.png" alt="NeoBrix original and LifeBinder desktop palettes with Dawn and Dusk swatches and hex values for fifteen color roles">
 </p>
 
 ---

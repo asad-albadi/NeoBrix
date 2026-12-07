@@ -11,8 +11,8 @@
 #  everything else — terminals, GTK, Qt and KDE — from the same palette, and
 #  nudges the applications that can reload without restarting.
 #
-#  The palette itself lives in lib/palette.sh, shared with
-#  neobrix-generate-identity. quickshell/Theme/Theme.qml is the reference for the
+#  The application palette lives in lib/palette.sh.
+#  quickshell/Theme/Theme.qml is the reference for the
 #  shell's own colours — QML cannot read shell variables, so those two must be
 #  kept in sync by hand; the role names match so a diff is obvious.
 # ─────────────────────────────────────────────────────────────────────────────
@@ -39,8 +39,7 @@ fi
 [[ "$MODE" == "dawn" || "$MODE" == "dusk" ]] || { echo "usage: neobrix-theme [dawn|dusk|current] [neobrix|lifebinder]" >&2; exit 2; }
 
 # ── palettes ────────────────────────────────────────────────────────────────
-# Defined once in lib/palette.sh and shared with neobrix-generate-identity, so
-# the README swatches cannot drift from what the desktop actually uses.
+# Shared application colors. The README's desktop swatches use Theme.qml.
 # shellcheck source=lib/palette.sh
 source "$(dirname "$(readlink -f "$0")")/lib/palette.sh"
 FAMILY="${2:-$(neobrix_palette_family)}"
