@@ -186,8 +186,6 @@ Dawn/Dusk mode. See the [layout settings in the wiki](https://github.com/asad-al
 
 ### Wallpapers
 
-The four new designs are available on the wallpaper feature branch.
-
 Use **Control Center → System → Quick Actions → Wallpaper** to cycle through
 the built-in designs and your own images. Wadi, Courtyard, Switchyard and Paper
 Stack each have Dawn and Dusk variants for NeoBrix original and LifeBinder.
