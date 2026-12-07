@@ -333,6 +333,7 @@ Singleton {
 
     // ── bar ─────────────────────────────────────────────────────────────────
     readonly property int barIslandHeight: geometry.barIslandHeight
+    readonly property int barControlInset: border + 2
     readonly property int barMargin: geometry.barMargin
     readonly property int barGap: geometry.barGap
     readonly property int barExclusive: geometry.barExclusive

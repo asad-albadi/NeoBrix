@@ -86,7 +86,7 @@ PanelWindow {
                 Accessible.name: "Applications"
                 icon: "󰀻"
                 size: Theme.compact ? 26 : Theme.barIslandHeight - Theme.spaceSm * 2
-                verticalInset: Theme.compact ? Math.max(0, (size - Theme.barIslandHeight) / 2 + Theme.border) : 0
+                verticalInset: Math.max(0, (size - Theme.barIslandHeight) / 2 + Theme.barControlInset)
                 iconSize: Theme.compact ? 14 : Math.round(size * 0.55)
                 radius: Theme.radiusSm
                 // No nested shadow: it would be clipped by the island's border.

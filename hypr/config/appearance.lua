@@ -14,7 +14,7 @@ return function(ctx)
     hl.config({
         general = {
             gaps_in     = 4,
-            gaps_out    = 8,
+            gaps_out    = { top = 2, right = 8, bottom = 8, left = 8 },
             border_size = 3,
 
             col = {

@@ -34,7 +34,7 @@ Item {
     BrixCard {
         id: pill
         anchors.verticalCenter: parent.verticalCenter
-        height: parent.implicitHeight
+        height: Math.min(parent.implicitHeight, Theme.barIslandHeight - 2 * Theme.barControlInset)
         width: pillRow.implicitWidth + Theme.spaceMd
         radius: Theme.radiusPill
         color: Panels.isOpen("calendar") ? Theme.primary : Theme.tertiary

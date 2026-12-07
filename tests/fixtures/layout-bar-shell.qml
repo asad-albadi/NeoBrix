@@ -336,6 +336,15 @@ ShellRoot {
                                 failures.push([family, mode, profile].join("/") + " center=" + middle
                                               + " row x/width=" + [row.x, row.width] + " card width=" + card.width);
                             }
+                            for (const label of ["Applications", "Calendar"]) {
+                                const control = named(wide, label);
+                                const outline = find(control, item => item.border && item.shadowOffset === 0);
+                                const islandCard = control.parent.parent;
+                                const top = outline.mapToItem(islandCard, 0, 0).y;
+                                const bottom = islandCard.height - top - outline.height;
+                                if (Math.min(top, bottom) < islandCard.border.width + 2)
+                                    failures.push(profile + " " + label + " touches the island border");
+                            }
                             if (profile === "classic") {
                                 click(wide, named(wide, "Applications"));
                                 if (Panels.current !== "launcher") failures.push("Launcher unreachable after " + mode);
