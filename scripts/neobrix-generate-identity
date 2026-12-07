@@ -97,8 +97,9 @@ palette_panel() {
         rect "$((x + 69))" "$y" 69 38 0 "${dark[$role]}"
         printf '</g>\n'
         rect "$x" "$y" 138 38 6 none "$ink" 2
-        text_label "$((x + 34))" "$((y + 61))" 15 500 "$ink" middle "${light[$role]}"
-        text_label "$((x + 104))" "$((y + 61))" 15 500 "$ink" middle "${dark[$role]}"
+        # Give the hex labels equal spacing within and between swatches.
+        text_label "$((x + 30))" "$((y + 61))" 15 500 "$ink" middle "${light[$role]}"
+        text_label "$((x + 107))" "$((y + 61))" 15 500 "$ink" middle "${dark[$role]}"
     done
     printf '</g>\n'
 }
