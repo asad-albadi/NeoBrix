@@ -55,6 +55,7 @@ UTILS=(
     gpu-screen-recorder     # the control centre's Record action; encodes on the
                             # GPU, so a 1080p capture costs almost nothing
     grim slurp satty
+    zenity                  # desktop file chooser for the profile image
     brightnessctl
     iw                      # wifi bitrate in the connectivity panel; the figure
                             # is omitted rather than wrong when it is missing

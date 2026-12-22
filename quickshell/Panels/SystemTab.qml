@@ -16,6 +16,7 @@ Item {
     id: root
 
     property bool active: false
+    readonly property bool pickingAvatar: avatar.picking
 
     // Keep the three familiar groups together. Fold them into a scrolling
     // column only when the monitor cannot fit the dashboard side by side.
@@ -53,23 +54,23 @@ Item {
                     width: parent.width - Theme.spaceMd * 2
                     spacing: Theme.spaceXs
 
-                    BrixCard {
+                    ProfileAvatar {
+                        id: avatar
                         Layout.alignment: Qt.AlignHCenter
                         Layout.preferredWidth: 54
                         Layout.preferredHeight: 54
-                        radius: Theme.radiusSm
-                        color: Theme.primary
-                        shadowOffset: Theme.shadowSm
+                        displayName: SysInfo.displayName
+                    }
 
-                        Text {
-                            anchors.centerIn: parent
-                            text: SysInfo.displayName.length > 0
-                                  ? SysInfo.displayName.charAt(0).toUpperCase() : "?"
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontXl + 4
-                            font.weight: Theme.weightHeavy
-                            color: Theme.onAccent
-                        }
+                    Text {
+                        Layout.fillWidth: true
+                        visible: text !== ""
+                        text: avatar.error
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontXs
+                        color: Theme.errorText
                     }
 
                     // The account's real name, with the username left to the

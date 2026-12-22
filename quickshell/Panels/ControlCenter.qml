@@ -12,6 +12,7 @@ BrixPopup {
 
     panel: "control"
     alignment: "center"
+    suspended: systemView.pickingAvatar
     readonly property int availableWidth: Theme.compact && width > 0 ? width
         : screen ? screen.width : Theme.controlCenterWidth
     readonly property int availableHeight: Theme.compact && height > 0 ? height

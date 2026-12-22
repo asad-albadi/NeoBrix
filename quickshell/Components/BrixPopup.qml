@@ -29,6 +29,10 @@ PanelWindow {
     property string panel: ""
 
     readonly property bool open: panel !== "" && Panels.isOpen(panel)
+    // A desktop dialog needs the parent surface mapped, with its overlay
+    // transparent and its input released until the dialog closes.
+    property bool suspended: false
+    contentItem.opacity: suspended ? 0 : 1
 
     // center | topRight | topLeft | topCenter | bottomCenter
     // center | topCenter | bottomCenter | topLeft | topRight | topAnchor
@@ -99,13 +103,13 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: open && !suspended ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.namespace: "neobrix-popup"
 
     // While closing, the surface is still mapped but must not swallow clicks —
     // otherwise every panel eats input across the whole screen for the duration of
     // its fade-out, which reads as "the bar ignored my click".
-    mask: open ? (root.barClickThrough ? barlessMask : null) : closedMask
+    mask: open && !suspended ? (root.barClickThrough ? barlessMask : null) : closedMask
     Region { id: closedMask }
 
     // Everything below the bar, so a click on the bar itself reaches the bar.

@@ -39,6 +39,8 @@ curl -fsSL https://raw.githubusercontent.com/asad-albadi/NeoBrix/main/install/bo
 - Optional Compact and Lean spacing presets with the Classic Control Center arrangement
 - Hyprland workflow with scratchpad, optional per-monitor workspaces,
   window/workspace controls, lock, idle and suspend integration
+- Custom profile image in Control Center. Click the avatar to choose an image,
+  or right-click it to restore your initial.
 - Live keyboard-layout indicator in the top-right bar; click it to select a layout
 - Styled `pacman` output and a NeoBrix package-update flow
 
