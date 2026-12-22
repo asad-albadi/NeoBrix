@@ -47,7 +47,11 @@ curl -fsSL https://raw.githubusercontent.com/asad-albadi/NeoBrix/main/install/bo
 **Themed applications:** Quickshell, Hyprland, hyprlock, ReGreet, GTK 3/4,
 Qt 5/6, KDE apps, Kitty, Alacritty, Fish, Fastfetch, btop, Zen Browser,
 Dark Reader, Cursor, VS Code, Zed, Obsidian, Herdr TUI, Herdr desktop,
-ChatGPT desktop, ZapFast and Steam.
+ChatGPT desktop, T3 Code, ZapFast and Steam.
+
+For T3 Code, select **NeoBrix** in Appearance settings once. Palette changes
+update its custom theme automatically, including Dawn/Dusk and palette families.
+The generator skips machines without T3 Code user data.
 
 For **ZapFast**, open the app once, run `neobrix-theme current`, then
 choose **NeoBrix** under **Settings → Appearance → Theme**. The selected palette

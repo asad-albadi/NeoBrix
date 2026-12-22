@@ -708,3 +708,8 @@ pkill -SIGUSR1 -x kitty 2>/dev/null || true
 
 printf '%s\n' "$MODE" > "$STATE_DIR/theme"
 printf 'applied %s %s to terminals, GTK, Qt, KDE, hyprlock, the editor, Zen and Obsidian\n' "$FAMILY" "$MODE"
+
+# T3 Code watches its published custom-theme files.
+if [[ -x "$(dirname "$(readlink -f "$0")")/neobrix-generate-t3-code" ]]; then
+    "$(dirname "$(readlink -f "$0")")/neobrix-generate-t3-code" "$MODE" >/dev/null 2>&1 || true
+fi

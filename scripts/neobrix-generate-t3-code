@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Publish a T3 Code palette using its custom-theme file format.
+set -euo pipefail
+MODE="${1:-dawn}"
+[[ "$MODE" == dawn || "$MODE" == dusk ]] || { echo 'usage: neobrix-generate-t3-code [dawn|dusk]' >&2; exit 2; }
+ROOT="${NEOBRIX_T3_USERDATA:-$HOME/.t3/userdata}"
+[[ -d "$ROOT" ]] || exit 0
+HERE="$(dirname "$(readlink -f "$0")")"
+source "$HERE/lib/palette.sh"
+export MODE
+for variant in dawn dusk; do
+    neobrix_palette "$variant"
+    for role in BG SURFACE_ALT BG_DEEP FG FG_DIM OUTLINE PRIMARY ON_ACCENT INK_ERROR INK_WARNING INK_SUCCESS; do
+        export "${variant}_${role}=${!role}"
+    done
+done
+python3 - "$ROOT" <<'PY'
+import json, os, sys, tempfile
+from pathlib import Path
+
+def colors(mode):
+    def p(role): return '#' + os.environ[mode + '_' + role]
+    mapping = {
+        'canvas':'BG', 'chrome':'SURFACE_ALT', 'toolbar':'SURFACE_ALT',
+        'surface':'BG', 'surfaceRaised':'SURFACE_ALT', 'surfaceOverlay':'SURFACE_ALT',
+        'text':'FG', 'textMuted':'FG_DIM', 'border':'OUTLINE', 'input':'BG_DEEP',
+        'accent':'PRIMARY', 'accentForeground':'ON_ACCENT', 'focus':'PRIMARY',
+        'sidebar':'SURFACE_ALT', 'sidebarForeground':'FG', 'sidebarMutedForeground':'FG_DIM',
+        'sidebarBorder':'OUTLINE', 'codeBackground':'BG_DEEP', 'codeForeground':'FG',
+        'terminalBackground':'BG_DEEP', 'terminalForeground':'FG', 'terminalCursor':'PRIMARY',
+        'error':'INK_ERROR', 'warning':'INK_WARNING', 'update':'INK_SUCCESS',
+        'messageSurface':'SURFACE_ALT', 'messageForeground':'FG',
+    }
+    return {key:p(role) for key,role in mapping.items()}
+
+theme = {'version':1, 'name':'NeoBrix',
+         'appearance':'dark' if os.environ['MODE']=='dusk' else 'light',
+         'colors':colors(os.environ['MODE']),
+         'variants':{'light':colors('dawn'), 'dark':colors('dusk')}}
+directory = Path(sys.argv[1])/'themes'
+directory.mkdir(parents=True, exist_ok=True)
+path = directory/'neobrix.json'
+content = json.dumps(theme, indent=2)+'\n'
+if not path.exists() or path.read_text()!=content:
+    with tempfile.NamedTemporaryFile(mode='w', dir=directory, prefix='.neobrix-', delete=False) as f:
+        temporary = Path(f.name)
+        f.write(content)
+    try:
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+PY
