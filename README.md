@@ -52,6 +52,11 @@ choose **NeoBrix** under **Settings → Appearance → Theme**. The selected pal
 then follows Dawn, Dusk and the desktop's colour family live. See the
 [ZapFast setup notes](https://github.com/asad-albadi/NeoBrix/wiki/Reference#zapfast).
 
+**MailCraft** follows the desktop's light/dark setting. NeoBrix sets its
+custom accent when MailCraft is closed, ready for the next launch. Run
+`neobrix-theme current` to apply the current appearance after installing
+MailCraft 0.15 or later on Linux.
+
 **Steam:** an optional [NeoBrix Millennium theme](theming/steam/README.md)
 follows the dawn/dusk palette. Millennium must be installed separately.
 

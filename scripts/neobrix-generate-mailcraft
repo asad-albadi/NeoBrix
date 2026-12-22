@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Set MailCraft's system appearance and synchronize its custom accent."""
+
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import select
+import subprocess
+import sys
+import tempfile
+
+
+UNIT = "neobrix-mailcraft-accent"
+
+
+def atomic_write(path, text):
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, prefix=".neobrix-", delete=False) as file:
+        temporary = Path(file.name)
+        file.write(text)
+    try:
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def running_mailcraft():
+    """Collect process handles so the worker can wait without polling."""
+    handles = []
+    for process in Path("/proc").iterdir():
+        if not process.name.isdecimal():
+            continue
+        try:
+            if process.stat().st_uid == os.getuid() and (process / "comm").read_text().strip() == "mailcraft":
+                handle = os.pidfd_open(int(process.name))
+                exited = select.poll()
+                exited.register(handle, select.POLLIN)
+                if exited.poll(0):
+                    os.close(handle)
+                else:
+                    handles.append(handle)
+        except (FileNotFoundError, ProcessLookupError, PermissionError):
+            continue
+    return handles
+
+
+def apply_accent(pending, preferences, color=None):
+    queued = color is None
+    pending.parent.mkdir(parents=True, exist_ok=True)
+    with pending.with_suffix(".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if queued:
+            try:
+                color = pending.read_text().strip()
+            except FileNotFoundError:
+                return []
+        if not re.fullmatch(r"#[0-9A-Fa-f]{6}", color):
+            raise ValueError("invalid MailCraft accent")
+
+        requested = {"theme": "system", "accent": "custom", "customAccent": color}
+        updates = []
+        for path in preferences:
+            if path.is_symlink() or not path.is_file():
+                continue
+            try:
+                current = json.loads(path.read_text())
+            except (OSError, ValueError):
+                continue
+            if isinstance(current, dict) and any(current.get(key) != value for key, value in requested.items()):
+                updates.append((path, current | requested))
+
+        # MailCraft loads its UI preferences on startup and saves them on
+        # exit. Writing them under a running app risks losing either change.
+        handles = running_mailcraft() if updates else []
+        if handles:
+            if not queued:
+                atomic_write(pending, color + "\n")
+            return handles
+        for path, updated in updates:
+            atomic_write(path, json.dumps(updated, indent=2, ensure_ascii=False) + "\n")
+        pending.unlink(missing_ok=True)
+        return []
+
+
+def flush_after_exit(pending, preferences):
+    while handles := apply_accent(pending, preferences):
+        try:
+            exited = select.poll()
+            for handle in handles:
+                exited.register(handle, select.POLLIN)
+            exited.poll()
+        finally:
+            for handle in handles:
+                os.close(handle)
+
+
+def main(args):
+    if len(args) >= 3 and args[0] == "--flush":
+        flush_after_exit(Path(args[1]), list(map(Path, args[2:])))
+        return 0
+
+    mode = args[0] if args else "dawn"
+    if len(args) > 1 or mode not in ("dawn", "dusk"):
+        print("usage: neobrix-generate-mailcraft [dawn|dusk]", file=sys.stderr)
+        return 2
+    home = Path.home()
+    config = Path(os.environ.get("XDG_CONFIG_HOME", home / ".config"))
+    profiles = [config / "mailcraft/ui.json",
+                home / ".var/app/io.github.billsecond.mailcraft/config/mailcraft/ui.json"]
+    preferences = [path for path in profiles if path.is_file()]
+    if not preferences:
+        return 0
+
+    script = Path(__file__).resolve()
+    palette = script.parent / "lib/palette.sh"
+    color = subprocess.check_output(
+        ["bash", "-ec", 'source "$1"; neobrix_palette "$2"; printf "#%s" "${PRIMARY^^}"',
+         "mailcraft-palette", str(palette), mode], text=True,
+    )
+    state = Path(os.environ.get("XDG_STATE_HOME", home / ".local/state")) / "neobrix"
+    pending = state / "mailcraft-accent"
+    if handles := apply_accent(pending, preferences, color):
+        for handle in handles:
+            os.close(handle)
+        started = subprocess.run(
+            ["systemd-run", "--user", "--quiet", "--collect", f"--unit={UNIT}",
+             str(script), "--flush", str(pending), *map(str, preferences)],
+            capture_output=True, text=True,
+        )
+        if started.returncode and subprocess.run(
+            ["systemctl", "--user", "is-active", "--quiet", UNIT], check=False,
+        ).returncode:
+            print(started.stderr.strip(), file=sys.stderr)
+            return started.returncode
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
