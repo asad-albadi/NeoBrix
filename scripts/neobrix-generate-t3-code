@@ -33,9 +33,12 @@ def colors(mode):
     }
     return {key:p(role) for key,role in mapping.items()}
 
+mode = os.environ['MODE']
+active_colors = colors(mode)
 theme = {'version':1, 'name':'NeoBrix',
-         'appearance':'dark' if os.environ['MODE']=='dusk' else 'light',
-         'colors':colors(os.environ['MODE']),
+         'appearance':'dark' if mode=='dusk' else 'light',
+         'canvas':active_colors['canvas'], 'accent':active_colors['accent'],
+         'colors':active_colors,
          'variants':{'light':colors('dawn'), 'dark':colors('dusk')}}
 directory = Path(sys.argv[1])/'themes'
 directory.mkdir(parents=True, exist_ok=True)

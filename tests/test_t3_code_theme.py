@@ -20,6 +20,8 @@ class T3ThemeTest(unittest.TestCase):
                 theme = json.loads((root/'themes/neobrix.json').read_text())
                 self.assertEqual(theme['appearance'],appearance)
                 self.assertEqual(theme['colors']['canvas'],background)
+                self.assertEqual(theme['canvas'],background)
+                self.assertEqual(theme['accent'],theme['colors']['accent'])
                 self.assertEqual(set(theme['variants']),{'light','dark'})
                 self.assertEqual(other.read_text(),'{"name":"Other"}')
             result = subprocess.run(['bash',str(SCRIPT),'invalid'],env=env,capture_output=True)
